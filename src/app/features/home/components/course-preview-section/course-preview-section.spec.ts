@@ -41,8 +41,8 @@ describe('Course banner modal', () => {
   });
 
   it.each([
-    [0, siteAssets.courses.beginner],
-    [1, siteAssets.courses.modeling],
+    [0, 'assets/images/iniciante-paisagem.png'],
+    [1, 'assets/images/banner-modelagem-horizontal.png'],
   ] as const)(
     'opens course %s with the current banner and closes through its close button',
     async (index, image) => {
@@ -126,6 +126,109 @@ describe('Course banner modal', () => {
     module.click();
     await fixture.whenStable();
     expect(module.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  function mockPendingImages() {
+    const images: { src: string; onerror: (() => void) | null }[] = [];
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = '';
+        currentSrc = '';
+        onload = null;
+        onerror: (() => void) | null = null;
+        decode = () => new Promise<void>(() => {});
+        constructor() {
+          images.push(this);
+        }
+      },
+    );
+    return images;
+  }
+
+  it.each([0, 1])(
+    'opens course %s immediately even on a pending first image download',
+    async (index) => {
+      const images = mockPendingImages();
+      const fixture = TestBed.createComponent(CoursePreviewSection);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      const card = root.querySelectorAll<HTMLButtonElement>('.course-card')[index];
+      card.click();
+      // No await: the modal must open during the click handler, before network/decode completes.
+      expect(root.querySelector<HTMLDialogElement>('dialog')?.open).toBe(true);
+      const panorama =
+        index === 0
+          ? 'assets/images/iniciante-paisagem.png'
+          : 'assets/images/banner-modelagem-horizontal.png';
+      expect(root.querySelector('.course-modal-banner-image')?.getAttribute('src')).toBe(panorama);
+      expect(images).toHaveLength(1);
+      root.querySelector<HTMLButtonElement>('.course-modal-close')!.click();
+      await fixture.whenStable();
+      card.click();
+      expect(root.querySelector<HTMLDialogElement>('dialog')?.open).toBe(true);
+      expect(images).toHaveLength(1);
+    },
+  );
+
+  it('ignores an old course request failure and preserves fallback only for the selected course', async () => {
+    const images = mockPendingImages();
+    const fixture = TestBed.createComponent(CoursePreviewSection);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const cards = root.querySelectorAll<HTMLButtonElement>('.course-card');
+    cards[1].click();
+    root.querySelector<HTMLButtonElement>('.course-modal-close')!.click();
+    await fixture.whenStable();
+    cards[0].click();
+    expect(images.map((image) => image.src)).toEqual([
+      'assets/images/banner-modelagem-horizontal.png',
+      'assets/images/iniciante-paisagem.png',
+    ]);
+    images[0].onerror?.();
+    await Promise.resolve();
+    await fixture.whenStable();
+    expect(root.querySelector('.course-modal-banner-image')?.getAttribute('src')).toBe(
+      'assets/images/iniciante-paisagem.png',
+    );
+    images[1].onerror?.();
+    await Promise.resolve();
+    await fixture.whenStable();
+    expect(root.querySelector('.course-modal-banner-image')?.getAttribute('src')).toBe(
+      siteAssets.courses.beginner,
+    );
+  });
+
+  it('preloads both banners near the course section and disconnects its observer', async () => {
+    const images = mockPendingImages();
+    let intersect!: (entries: { isIntersecting: boolean }[]) => void;
+    const disconnect = vi.fn();
+    const observe = vi.fn();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: typeof intersect, options: IntersectionObserverInit) {
+          intersect = callback;
+          expect(options.rootMargin).toBe('600px 0px');
+        }
+        observe = observe;
+        disconnect = disconnect;
+      },
+    );
+    const fixture = TestBed.createComponent(CoursePreviewSection);
+    await fixture.whenStable();
+    expect(observe).toHaveBeenCalled();
+    expect(images).toHaveLength(0);
+    intersect([{ isIntersecting: false }]);
+    expect(images).toHaveLength(0);
+    intersect([{ isIntersecting: true }]);
+    expect(images.map((image) => image.src)).toEqual([
+      'assets/images/iniciante-paisagem.png',
+      'assets/images/banner-modelagem-horizontal.png',
+    ]);
+    expect(disconnect).toHaveBeenCalled();
+    fixture.destroy();
+    expect(images.every((image) => image.src === '')).toBe(true);
   });
 
   function touch(type: string, count: number, target: EventTarget = document): Event {

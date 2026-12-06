@@ -1,5 +1,7 @@
+import { PanoramaPreloader } from './panorama-preloader';
 import { guardModalPinch } from './modal-pinch-guard';
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -43,6 +45,9 @@ interface CourseCard {
 export class CoursePreviewSection {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly panoramaPreloader = new PanoramaPreloader();
+  private openRequest = 0;
   private stopPinchGuard: () => void = () => {};
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('courseDialog');
   private readonly modalBanner = viewChild<ElementRef<HTMLImageElement>>('modalBannerImage');
@@ -90,35 +95,46 @@ export class CoursePreviewSection {
   );
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.stopPinchGuard());
+    this.destroyRef.onDestroy(() => {
+      this.stopPinchGuard();
+      this.panoramaPreloader.dispose();
+    });
+    afterNextRender(() => {
+      if (typeof IntersectionObserver === 'undefined') return;
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        for (const course of this.courses) void this.panoramaPreloader.prepare(course.panorama);
+      }, { rootMargin: '600px 0px' });
+      observer.observe(this.host.nativeElement);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
   }
 
-  /** Only use a panorama after successful decoding. Missing assets fall back to the card artwork. */
-  private async resolvePanorama(courseId: CourseId): Promise<string> {
+  protected preloadCourse(courseId: CourseId): void {
     const course = this.courses.find((item) => item.id === courseId);
-    if (!course) return '';
-    const image = new Image();
-    image.src = course.panorama;
-    try {
-      await image.decode();
-      return image.currentSrc || image.src;
-    } catch {
-      return course.image;
-    }
+    if (course) void this.panoramaPreloader.prepare(course.panorama);
   }
 
   protected async openCourse(courseId: CourseId, event: MouseEvent): Promise<void> {
-    if (this.isTransitioning || this.selectedCourseId()) return;
+    if (this.isTransitioning || this.selectedCourseId() || this.destroyRef.destroyed) return;
+    const course = this.courses.find((item) => item.id === courseId);
+    if (!course) return;
     this.isTransitioning = true;
     const trigger = event.currentTarget;
     const source = trigger instanceof HTMLElement ? trigger.querySelector('img') : null;
     this.originImage = source;
     const sourceRect = source ? this.getRenderedImageRect(source) : null;
-    const panorama = await this.resolvePanorama(courseId);
-    if (this.destroyRef.destroyed) return;
-    this.panoramaSource.set(panorama);
+    const request = ++this.openRequest;
+    const preparation = this.panoramaPreloader.prepare(course.panorama, 'high');
+    // Open immediately. A cold image request must never hold the modal closed.
+    this.panoramaSource.set(course.panorama);
     this.selectedCourseId.set(courseId);
     this.changeDetector.detectChanges();
+    void preparation.then((loaded) => {
+      if (!loaded && !this.destroyRef.destroyed && request === this.openRequest &&
+          this.selectedCourseId() === courseId) this.panoramaSource.set(course.image);
+    });
 
     const dialog = this.dialog()?.nativeElement;
     const destination = this.modalBanner()?.nativeElement;
@@ -301,8 +317,8 @@ export class CoursePreviewSection {
   private getRenderedImageRect(element: HTMLImageElement): DOMRect {
     const box = element.getBoundingClientRect();
     const style = getComputedStyle(element);
-    const naturalWidth = element.naturalWidth || box.width;
-    const naturalHeight = element.naturalHeight || box.height;
+    const naturalWidth = element.naturalWidth || Number(element.getAttribute('width')) || box.width;
+    const naturalHeight = element.naturalHeight || Number(element.getAttribute('height')) || box.height;
 
     if (
       !box.width ||

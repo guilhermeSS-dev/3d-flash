@@ -17,6 +17,9 @@
           class="course-card"
           type="button"
           [attr.aria-label]="'Conheça ' + course.label"
+          (pointerenter)="preloadCourse(course.id)"
+          (pointerdown)="preloadCourse(course.id)"
+          (focusin)="preloadCourse(course.id)"
           (click)="openCourse(course.id, $event)"
         >
           <span
