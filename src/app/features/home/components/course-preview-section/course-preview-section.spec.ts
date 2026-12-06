@@ -54,6 +54,7 @@ describe('Course banner modal', () => {
       expect(card.querySelector('img')?.getAttribute('src')).toBe(
         index === 0 ? siteAssets.courses.beginnerCard : siteAssets.courses.modelingCard,
       );
+      expect(card.querySelector('.course-card-image--trim-sides') !== null).toBe(index === 1);
       card.click();
       await fixture.whenStable();
       const dialog = root.querySelector<HTMLDialogElement>('dialog')!;

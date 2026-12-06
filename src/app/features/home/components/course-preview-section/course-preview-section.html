@@ -19,7 +19,10 @@
           [attr.aria-label]="'Conheça ' + course.label"
           (click)="openCourse(course.id, $event)"
         >
-          <span class="course-card-image">
+          <span
+            class="course-card-image"
+            [class.course-card-image--trim-sides]="course.cardImage?.trimSides"
+          >
             <img
               [src]="course.cardImage?.src ?? course.image"
               [alt]="course.alt"

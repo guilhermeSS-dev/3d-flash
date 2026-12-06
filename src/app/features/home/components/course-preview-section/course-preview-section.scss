@@ -96,6 +96,16 @@
     object-position: center;
   }
 }
+// The supplied 1000px Personalizados artwork includes 43px side margins.
+// Cover only this frame to hide those margins without cropping its top/bottom.
+.course-card-image--trim-sides {
+  aspect-ratio: 914 / 1000;
+  img {
+    block-size: 100%;
+    object-fit: cover;
+  }
+}
+
 .course-card-action {
   display: inline-flex;
   align-items: center;

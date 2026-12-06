@@ -21,7 +21,12 @@ interface CourseCard {
   readonly label: string;
   readonly image: string;
   /** Optional landing artwork; modal fallback and panorama remain independent. */
-  readonly cardImage?: { readonly src: string; readonly width: number; readonly height: number };
+  readonly cardImage?: {
+    readonly src: string;
+    readonly width: number;
+    readonly height: number;
+    readonly trimSides?: boolean;
+  };
   readonly alt: string;
   readonly panorama: string;
 }
@@ -57,7 +62,7 @@ export class CoursePreviewSection {
       id: 'modelagem',
       label: 'o curso de modelagem',
       image: siteAssets.courses.modeling,
-      cardImage: { src: siteAssets.courses.modelingCard, width: 1000, height: 1000 },
+      cardImage: { src: siteAssets.courses.modelingCard, width: 1000, height: 1000, trimSides: true },
       alt: 'Banner do curso de modelagem 3D',
       panorama: 'assets/images/banner-modelagem-horizontal.png',
     },
@@ -312,12 +317,14 @@ export class CoursePreviewSection {
     image.src = reference.currentSrc || reference.src;
     image.alt = '';
     image.setAttribute('aria-hidden', 'true');
+    const referenceStyle = getComputedStyle(reference);
     Object.assign(image.style, {
       position: 'fixed',
       inset: '0 auto auto 0',
       width: `${rect.width}px`,
       height: `${rect.height}px`,
-      objectFit: 'fill',
+      objectFit: referenceStyle.objectFit || 'fill',
+      objectPosition: referenceStyle.objectPosition || 'center',
       margin: '0',
       padding: '0',
       border: '0',
