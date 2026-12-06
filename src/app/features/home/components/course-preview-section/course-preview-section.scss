@@ -92,7 +92,7 @@
     display: block;
     inline-size: 100%;
     block-size: auto;
-    object-fit: contain;
+    object-fit: cover;
     object-position: center;
   }
 }
@@ -153,6 +153,7 @@
 .course-modal-header {
   position: relative;
   flex: 0 0 auto;
+  inline-size: 100%;
   aspect-ratio: 1672 / 941;
   max-block-size: 48dvh;
   min-block-size: 0;
