@@ -1,3 +1,4 @@
+import { lockModalBackground, lockModalTransition } from './modal-scroll-lock';
 import { PanoramaPreloader } from './panorama-preloader';
 import { guardModalPinch } from './modal-pinch-guard';
 import {
@@ -49,6 +50,8 @@ export class CoursePreviewSection {
   private readonly panoramaPreloader = new PanoramaPreloader();
   private openRequest = 0;
   private stopPinchGuard: () => void = () => {};
+  private releaseBackgroundScroll: () => void = () => {};
+  private releaseTransitionScroll: () => void = () => {};
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('courseDialog');
   private readonly modalBanner = viewChild<ElementRef<HTMLImageElement>>('modalBannerImage');
   private originImage: HTMLImageElement | null = null;
@@ -96,6 +99,8 @@ export class CoursePreviewSection {
 
   constructor() {
     this.destroyRef.onDestroy(() => {
+      this.releaseTransitionScroll();
+      this.releaseBackgroundScroll();
       this.stopPinchGuard();
       this.panoramaPreloader.dispose();
     });
@@ -121,6 +126,8 @@ export class CoursePreviewSection {
     const course = this.courses.find((item) => item.id === courseId);
     if (!course) return;
     this.isTransitioning = true;
+    this.releaseBackgroundScroll();
+    this.releaseBackgroundScroll = lockModalBackground(this.host.nativeElement.ownerDocument);
     const trigger = event.currentTarget;
     const source = trigger instanceof HTMLElement ? trigger.querySelector('img') : null;
     this.originImage = source;
@@ -143,9 +150,12 @@ export class CoursePreviewSection {
       this.originImage = null;
       this.selectedCourseId.set(null);
       this.changeDetector.detectChanges();
+      this.releaseBackgroundScroll();
       return;
     }
 
+    this.releaseTransitionScroll();
+    this.releaseTransitionScroll = lockModalTransition(dialog.ownerDocument);
     this.stopPinchGuard();
     this.stopPinchGuard = guardModalPinch(dialog.ownerDocument);
     dialog.showModal();
@@ -153,6 +163,7 @@ export class CoursePreviewSection {
     this.changeDetector.detectChanges();
     const destinationRect = this.getRenderedImageRect(destination);
     if (!source || !sourceRect || this.reducedMotion() || !this.validRect(sourceRect) || !this.validRect(destinationRect)) {
+      this.releaseTransitionScroll();
       this.isTransitioning = false;
       return;
     }
@@ -178,6 +189,7 @@ export class CoursePreviewSection {
       layer.remove();
       source.style.visibility = '';
       destination.style.opacity = '';
+      this.releaseTransitionScroll();
       this.isTransitioning = false;
     }
   }
@@ -185,6 +197,8 @@ export class CoursePreviewSection {
   protected async closeCourse(): Promise<void> {
     if (this.isTransitioning || !this.selectedCourseId()) return;
     this.isTransitioning = true;
+    this.releaseTransitionScroll();
+    this.releaseTransitionScroll = lockModalTransition(this.host.nativeElement.ownerDocument);
     const dialog = this.dialog()?.nativeElement;
     const destination = this.modalBanner()?.nativeElement;
     const source = this.originImage;
@@ -200,6 +214,8 @@ export class CoursePreviewSection {
       this.panoramaSource.set('');
       this.changeDetector.detectChanges();
       this.originImage = null;
+      this.releaseTransitionScroll();
+      this.releaseBackgroundScroll();
       this.isTransitioning = false;
       return;
     }
@@ -235,6 +251,8 @@ export class CoursePreviewSection {
       this.originImage = null;
       this.panoramaSource.set('');
       this.stopPinchGuard();
+      this.releaseTransitionScroll();
+      this.releaseBackgroundScroll();
       this.isTransitioning = false;
     }
   }

@@ -8,6 +8,7 @@ describe('Course banner modal', () => {
   let closeDescriptor: PropertyDescriptor | undefined;
 
   beforeEach(() => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     showDescriptor = Object.getOwnPropertyDescriptor(prototype, 'showModal');
     closeDescriptor = Object.getOwnPropertyDescriptor(prototype, 'close');
     // JSDOM has no native modal implementation. Exercise the Angular interactions
@@ -33,11 +34,13 @@ describe('Course banner modal', () => {
   });
 
   afterEach(() => {
+    TestBed.resetTestingModule();
     if (showDescriptor) Object.defineProperty(prototype, 'showModal', showDescriptor);
     else Reflect.deleteProperty(prototype, 'showModal');
     if (closeDescriptor) Object.defineProperty(prototype, 'close', closeDescriptor);
     else Reflect.deleteProperty(prototype, 'close');
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it.each([
@@ -285,6 +288,71 @@ describe('Course banner modal', () => {
     document.dispatchEvent(gesture);
     expect(gesture.defaultPrevented).toBe(false);
   });
+
+  it.each(['resolve', 'reject'])(
+    'locks scroll through opening/closing animations and restores it on %s',
+    async (outcome) => {
+      vi.mocked(window.matchMedia).mockImplementation(() => ({ matches: false }) as MediaQueryList);
+      let complete!: () => void;
+      let fail!: (error: Error) => void;
+      let pending = new Promise<void>((resolve, reject) => {
+        complete = resolve;
+        fail = reject;
+      });
+      const animateDescriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'animate');
+      Object.defineProperty(Element.prototype, 'animate', {
+        configurable: true,
+        value: () => ({ finished: pending }),
+      });
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        if (this.matches('.course-card img')) return new DOMRect(100, 200, 200, 219);
+        if (this.matches('.course-modal-banner-image')) return new DOMRect(20, 20, 360, 203);
+        return new DOMRect(0, 0, 800, 2400);
+      });
+      const initialPosition = document.body.style.position;
+      const settle = async () => {
+        if (outcome === 'resolve') complete();
+        else fail(new Error('cancelled'));
+        await Promise.resolve();
+        await Promise.resolve();
+      };
+      try {
+        const fixture = TestBed.createComponent(CoursePreviewSection);
+        await fixture.whenStable();
+        const root = fixture.nativeElement as HTMLElement;
+        root.querySelector<HTMLButtonElement>('.course-card')!.click();
+        expect(touch('touchmove', 1).defaultPrevented).toBe(true);
+        expect(document.body.style.position).toBe('fixed');
+        expect(root.querySelector<HTMLElement>('.course-modal-scroll')?.style.overflow).toBe(
+          'hidden',
+        );
+        await settle();
+        await fixture.whenStable();
+        expect(touch('touchmove', 1).defaultPrevented).toBe(false);
+        expect(document.body.style.position).toBe('fixed');
+        expect(root.querySelector<HTMLElement>('.course-modal-scroll')?.style.overflow).toBe('');
+        pending = new Promise<void>((resolve, reject) => {
+          complete = resolve;
+          fail = reject;
+        });
+        root.querySelector<HTMLButtonElement>('.course-modal-close')!.click();
+        expect(touch('touchmove', 1).defaultPrevented).toBe(true);
+        expect(document.body.style.position).toBe('fixed');
+        await settle();
+        await fixture.whenStable();
+        expect(touch('touchmove', 1).defaultPrevented).toBe(false);
+        expect(document.body.style.position).toBe(initialPosition);
+        expect(root.querySelector('dialog')).toBeNull();
+        expect(document.querySelector('dialog[aria-hidden="true"]')).toBeNull();
+      } finally {
+        if (animateDescriptor)
+          Object.defineProperty(Element.prototype, 'animate', animateDescriptor);
+        else Reflect.deleteProperty(Element.prototype, 'animate');
+      }
+    },
+  );
 
   it.each(['cancel', 'click'])(
     'closes on native %s without leaving the course selected',
