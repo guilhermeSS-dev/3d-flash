@@ -9,6 +9,7 @@ describe('Course banner modal', () => {
 
   beforeEach(() => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    vi.spyOn(window.history, 'back').mockImplementation(() => {});
     showDescriptor = Object.getOwnPropertyDescriptor(prototype, 'showModal');
     closeDescriptor = Object.getOwnPropertyDescriptor(prototype, 'close');
     // JSDOM has no native modal implementation. Exercise the Angular interactions
@@ -76,8 +77,8 @@ describe('Course banner modal', () => {
           expect(button.getAttribute('rel')).toContain('noopener');
           expect(button.getAttribute('rel')).toContain('noreferrer');
         } else {
-          expect(button.tagName).toBe('BUTTON');
-          expect((button as HTMLButtonElement).disabled).toBe(true);
+          expect(button.tagName).toBe('A');
+          expect(button.getAttribute('href')).toBe('https://pay.kiwify.com.br/aqztUSJ');
         }
       }
 
@@ -90,6 +91,28 @@ describe('Course banner modal', () => {
       );
     },
   );
+
+  it.each([0, 1])('closes course %s on native Back and reopens on Forward', async (index) => {
+    const fixture = TestBed.createComponent(CoursePreviewSection);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelectorAll<HTMLButtonElement>('.course-card')[index].click();
+    await fixture.whenStable();
+    const modalState = window.history.state;
+    expect(root.querySelector<HTMLDialogElement>('dialog')?.open).toBe(true);
+    window.history.replaceState(null, '');
+    window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+    await fixture.whenStable();
+    expect(root.querySelector('dialog')).toBeNull();
+    expect(window.history.back).not.toHaveBeenCalled();
+    window.history.replaceState(modalState, '');
+    window.dispatchEvent(new PopStateEvent('popstate', { state: modalState }));
+    await fixture.whenStable();
+    expect(root.querySelector<HTMLDialogElement>('dialog')?.open).toBe(true);
+    root.querySelector<HTMLButtonElement>('.course-modal-close')!.click();
+    await fixture.whenStable();
+    expect(window.history.back).toHaveBeenCalledOnce();
+  });
 
   it('focuses the dialog without scrolling or marking the close button on opening', async () => {
     const fixture = TestBed.createComponent(CoursePreviewSection);

@@ -1,3 +1,4 @@
+import { ModalHistory } from './modal-history';
 import { lockModalBackground, lockModalTransition } from './modal-scroll-lock';
 import { PanoramaPreloader } from './panorama-preloader';
 import { guardModalPinch } from './modal-pinch-guard';
@@ -48,6 +49,11 @@ export class CoursePreviewSection {
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly panoramaPreloader = new PanoramaPreloader();
+  private readonly modalHistory = new ModalHistory(
+    this.host.nativeElement.ownerDocument.defaultView!,
+    (courseId) => this.navigateModalHistory(courseId),
+  );
+  private pendingHistoryNavigation: string | null | undefined;
   private openRequest = 0;
   private stopPinchGuard: () => void = () => {};
   private releaseBackgroundScroll: () => void = () => {};
@@ -99,6 +105,7 @@ export class CoursePreviewSection {
 
   constructor() {
     this.destroyRef.onDestroy(() => {
+      this.modalHistory.dispose();
       this.releaseTransitionScroll();
       this.releaseBackgroundScroll();
       this.stopPinchGuard();
@@ -146,7 +153,7 @@ export class CoursePreviewSection {
     const dialog = this.dialog()?.nativeElement;
     const destination = this.modalBanner()?.nativeElement;
     if (!dialog || !destination) {
-      this.isTransitioning = false;
+      this.finishTransition();
       this.originImage = null;
       this.selectedCourseId.set(null);
       this.changeDetector.detectChanges();
@@ -159,12 +166,13 @@ export class CoursePreviewSection {
     this.stopPinchGuard();
     this.stopPinchGuard = guardModalPinch(dialog.ownerDocument);
     dialog.showModal();
+    this.modalHistory.open(courseId);
     dialog.focus({ preventScroll: true });
     this.changeDetector.detectChanges();
     const destinationRect = this.getRenderedImageRect(destination);
     if (!source || !sourceRect || this.reducedMotion() || !this.validRect(sourceRect) || !this.validRect(destinationRect)) {
       this.releaseTransitionScroll();
-      this.isTransitioning = false;
+      this.finishTransition();
       return;
     }
 
@@ -190,13 +198,14 @@ export class CoursePreviewSection {
       source.style.visibility = '';
       destination.style.opacity = '';
       this.releaseTransitionScroll();
-      this.isTransitioning = false;
+      this.finishTransition();
     }
   }
 
   protected async closeCourse(): Promise<void> {
     if (this.isTransitioning || !this.selectedCourseId()) return;
     this.isTransitioning = true;
+    this.modalHistory.close();
     this.releaseTransitionScroll();
     this.releaseTransitionScroll = lockModalTransition(this.host.nativeElement.ownerDocument);
     const dialog = this.dialog()?.nativeElement;
@@ -216,7 +225,7 @@ export class CoursePreviewSection {
       this.originImage = null;
       this.releaseTransitionScroll();
       this.releaseBackgroundScroll();
-      this.isTransitioning = false;
+      this.finishTransition();
       return;
     }
 
@@ -253,8 +262,29 @@ export class CoursePreviewSection {
       this.stopPinchGuard();
       this.releaseTransitionScroll();
       this.releaseBackgroundScroll();
-      this.isTransitioning = false;
+      this.finishTransition();
     }
+  }
+
+  private navigateModalHistory(courseId: string | null): void {
+    if (this.destroyRef.destroyed) return;
+    if (this.isTransitioning) {
+      this.pendingHistoryNavigation = courseId;
+      return;
+    }
+    if (courseId === null) {
+      void this.closeCourse();
+    } else if (!this.selectedCourseId()) {
+      const index = this.courses.findIndex((course) => course.id === courseId);
+      if (index >= 0) this.host.nativeElement.querySelectorAll<HTMLButtonElement>('.course-card')[index]?.click();
+    }
+  }
+
+  private finishTransition(): void {
+    this.isTransitioning = false;
+    const pending = this.pendingHistoryNavigation;
+    this.pendingHistoryNavigation = undefined;
+    if (pending !== undefined) queueMicrotask(() => this.navigateModalHistory(pending));
   }
 
   private reducedMotion(): boolean {
