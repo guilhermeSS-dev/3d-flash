@@ -155,7 +155,8 @@
   flex: 0 0 auto;
   inline-size: 100%;
   aspect-ratio: 1672 / 941;
-  max-block-size: 48dvh;
+  // Keep the FLIP endpoint stable while mobile browser toolbars expand.
+  max-block-size: 48svh;
   min-block-size: 0;
   overflow: hidden;
   background: #080808;
@@ -282,7 +283,7 @@
   }
   .course-modal-header {
     flex-basis: auto;
-    max-block-size: min(32dvh, 15rem);
+    max-block-size: min(32svh, 15rem);
     aspect-ratio: 1672 / 941;
   }
   .course-modal-close {
