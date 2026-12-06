@@ -10,11 +10,13 @@ Em `src/app/core/config/launch-schedule.json`:
 
 - `enabled`: `true` ativa a experiência; `false` mantém acesso direto à landing.
 - `launchAt`: instante ISO 8601 com offset explícito, por exemplo
-  `2030-12-01T20:00:00-03:00`.
+  `2026-12-06T19:07:00-03:00`.
 - `timeZone`: fuso IANA para apresentação, por exemplo `America/Sao_Paulo`.
 
-A data é ilustrativa e a experiência vem desativada, pois o lançamento oficial ainda
-não foi definido. Depois do instante configurado, o acesso é direto à landing.
+A configuração atual é 06/12/2026 às 19h07 em `America/Sao_Paulo`. A experiência
+permanece desativada (`enabled: false`) por decisão do usuário. Publicar não deve
+ativá-la. Depois do instante configurado, o acesso é direto à landing mesmo com
+`enabled: true`.
 
 Em `src/app/core/config/launch.config.ts`:
 

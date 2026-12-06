@@ -12,6 +12,8 @@
       <figure class="case-display case-display--digital">
         <img
           [src]="assets.phoneCase.digital"
+          [attr.srcset]="imageSources[assets.phoneCase.digital] || null"
+          sizes="(max-width: 47.99rem) 38vw, 280px"
           alt="Capinha digital azul da 3D Flash"
           width="1024"
           height="1536"
@@ -28,6 +30,8 @@
       <figure class="case-display case-display--physical">
         <img
           [src]="assets.phoneCase.physical"
+          [attr.srcset]="imageSources[assets.phoneCase.physical] || null"
+          sizes="(max-width: 47.99rem) 38vw, 280px"
           alt="Capinha física preta com detalhes amarelos da 3D Flash"
           width="1024"
           height="1536"

@@ -3,6 +3,8 @@
     <img
       class="footer-logo"
       [src]="assets.logo"
+      [attr.srcset]="imageSources[assets.logo] || null"
+      sizes="240px"
       alt="3D Flash — Impressão 3D"
       width="2169"
       height="725"

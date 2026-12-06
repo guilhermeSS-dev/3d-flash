@@ -82,6 +82,18 @@ for (const asset of assets.assets) {
     );
   verifiedAssets++;
 }
+// Delivery copies are verified separately; original hashes remain unchanged.
+const optimizedImages = JSON.parse(
+  await readFile(resolve(root, 'docs/optimized-images-manifest.json'), 'utf8'),
+);
+for (const asset of optimizedImages.assets) {
+  const original = await requireFile(asset.source.replace(/^public\//, ''));
+  const optimized = await requireFile(asset.destination.replace(/^public\//, ''));
+  if (digest(await readFile(original)) !== asset.source_sha256)
+    fail(`Original da imagem otimizada alterado: ${asset.source}`);
+  if (digest(await readFile(optimized)) !== asset.sha256)
+    fail(`Imagem otimizada alterada: ${asset.destination}`);
+}
 // Verify the new launch resources without changing the landing's asset inventory.
 const launchAssets = JSON.parse(
   await readFile(resolve(root, 'docs/launch-animation-manifest.json'), 'utf8'),
@@ -106,6 +118,7 @@ const report = {
   entry_references: [...new Set(entryReferences)],
   chunk_references_verified: chunkReferences,
   original_assets_verified: verifiedAssets,
+  optimized_images_verified: optimizedImages.assets.length,
   launch_animation_assets_verified: launchAssets.assets.length,
   files: inventory,
 };

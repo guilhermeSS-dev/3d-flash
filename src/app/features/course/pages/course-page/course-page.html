@@ -3,6 +3,8 @@
     <header class="course-header">
       <img
         [src]="assets.logo"
+        [attr.srcset]="imageSources[assets.logo]"
+        sizes="240px"
         alt="3D Flash — Impressão 3D"
         width="2169"
         height="725"
@@ -13,19 +15,21 @@
     <app-course-info [presentation]="presentation()" />
 
     <div class="enrollment-placement">
-      <app-enrollment-button [destination]="config.links.hotmart" />
+      <app-enrollment-button [destination]="enrollmentDestination()" />
     </div>
 
     <section class="course-modules" aria-labelledby="modules-heading">
       <div class="modules-header">
         <h2 id="modules-heading">Módulos do curso</h2>
-        <p class="provisional-note">Conteúdo programático em atualização.</p>
+        @if (modules()[0]?.description) {
+          <p class="provisional-note">Conteúdo programático em atualização.</p>
+        }
       </div>
       <app-course-accordion [modules]="modules()" />
     </section>
 
     <div class="enrollment-placement enrollment-placement--bottom">
-      <app-enrollment-button [destination]="config.links.hotmart" />
+      <app-enrollment-button [destination]="enrollmentDestination()" />
     </div>
 
     <a class="back-link" routerLink="/">

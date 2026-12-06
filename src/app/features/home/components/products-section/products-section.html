@@ -1,7 +1,7 @@
 <section id="produtos" class="products-section" aria-labelledby="products-title" tabindex="-1">
   <div class="section-inner products-inner">
     <div class="products-heading">
-      <p class="section-label">LOJA 3D FLASH</p>
+      <p class="section-label">INDICAÇÕES 3D FLASH</p>
       <h2 id="products-title" class="display-heading">
         Encontre tudo para suas
         <span class="accent-text">próximas criações.</span>
@@ -19,9 +19,11 @@
         >
           <img
             [src]="assets.productsBanner"
+            [attr.srcset]="imageSources[assets.productsBanner] || null"
+            sizes="(max-width: 47.99rem) 90vw, (max-width: 80rem) 55vw, 720px"
             alt="Produtos da 3D Flash para impressão 3D — confira na Shopee"
-            width="1024"
-            height="1536"
+            width="1199"
+            height="1312"
             loading="lazy"
             decoding="async"
           />
@@ -34,14 +36,15 @@
         >
           <img
             [src]="assets.productsBanner"
+            [attr.srcset]="imageSources[assets.productsBanner] || null"
+            sizes="(max-width: 47.99rem) 90vw, (max-width: 80rem) 55vw, 720px"
             alt=""
-            width="1024"
-            height="1536"
+            width="1199"
+            height="1312"
             loading="lazy"
             decoding="async"
           />
         </div>
-        <p class="catalog-status">O link do catálogo será disponibilizado em breve.</p>
       }
     </div>
   </div>

@@ -50,7 +50,7 @@ describe('Application acceptance structure', () => {
     },
   );
 
-  it('preserves the five home sections and the footer with non-interactive decorations', async () => {
+  it('preserves the six home sections and the footer with non-interactive decorations', async () => {
     const harness = await RouterTestingHarness.create('/');
     const page = harness.routeNativeElement!;
     expect(Array.from(page.querySelectorAll('section[id]')).map((node) => node.id)).toEqual([
@@ -58,6 +58,7 @@ describe('Application acceptance structure', () => {
       'sobre',
       'curso',
       'produtos',
+      'arquivos-stl',
       'contato',
     ]);
     expect(page.querySelectorAll('footer#rodape')).toHaveLength(1);
@@ -70,14 +71,52 @@ describe('Application acceptance structure', () => {
     expect(overlay.querySelector('svg')!.getAttribute('focusable')).toBe('false');
   });
 
-  it('renders the Shopee products banner and keeps its link unavailable until configured', async () => {
+  it('renders the Shopee products banner as a safe storefront link without a pending notice', async () => {
     const harness = await RouterTestingHarness.create('/');
     const products = harness.routeNativeElement?.querySelector('#produtos');
-    expect(products?.querySelector('img')?.getAttribute('src')).toBe(
-      'assets/images/produtos_banner.jpeg',
+    expect(products?.querySelector('img')?.getAttribute('src')).toBe('assets/images/shopee.webp');
+    const link = products?.querySelector<HTMLAnchorElement>('a.products-banner');
+    expect(link?.getAttribute('href')).toBe('https://collshp.com/3dflash.oficial?view=storefront');
+    expect(link?.target).toBe('_blank');
+    expect(link?.rel).toContain('noopener');
+    expect(link?.rel).toContain('noreferrer');
+    expect(products?.querySelector('.catalog-status')).toBeNull();
+    expect(products?.textContent).not.toContain('disponibilizado em breve');
+  });
+
+  it.each([
+    ['produtos', 'Indicações 3D Flash'],
+    ['arquivos-stl', 'Arquivos STL'],
+  ])('navigates from the menu to #%s and closes it', async (id, label) => {
+    const harness = await RouterTestingHarness.create('/');
+    const page = harness.routeNativeElement!;
+    page.querySelector<HTMLButtonElement>('.navigation-toggle')!.click();
+    await harness.fixture.whenStable();
+    const link = Array.from(page.querySelectorAll<HTMLAnchorElement>('#site-navigation a')).find(
+      (item) => item.textContent?.trim() === label,
+    )!;
+    expect(page.querySelector('#' + id)?.getAttribute('tabindex')).toBe('-1');
+    link.click();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/#' + id);
+    expect(page.querySelector('.navigation-toggle')?.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('renders the supplied STL banner and its safe MakerWorld destination', async () => {
+    const harness = await RouterTestingHarness.create('/');
+    const page = harness.routeNativeElement!;
+    expect(page.querySelector('#produtos .section-label')?.textContent).toBe('INDICAÇÕES 3D FLASH');
+    const section = page.querySelector('#arquivos-stl')!;
+    expect(section.querySelector('img')?.getAttribute('src')).toBe(
+      'assets/images/maker-world.webp',
     );
-    expect(products?.querySelector('a[href]')).toBeNull();
-    expect(products?.textContent).toContain('link do catálogo será disponibilizado em breve');
+    const link = section.querySelector('a')!;
+    expect(link.getAttribute('href')).toBe(
+      'https://makerworld.com/en/@gustavonatan?appSharePlatform=copy',
+    );
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toContain('noopener');
+    expect(link.rel).toContain('noreferrer');
   });
 
   it('repeated route navigation never duplicates menus, electric overlays or page headings', async () => {
@@ -100,25 +139,21 @@ describe('Application acceptance structure', () => {
     }
   });
 
-  it('connects all four course disclosure states to their own labelled panels', async () => {
-    const harness = await RouterTestingHarness.create('/curso');
-    const page = harness.routeNativeElement!;
-    const buttons = page.querySelectorAll<HTMLButtonElement>('.module-trigger');
-    expect(buttons).toHaveLength(4);
-    for (const button of buttons) {
-      const panel = page.querySelector<HTMLElement>('#' + button.getAttribute('aria-controls'))!;
-      expect(button.type).toBe('button');
-      expect(panel.getAttribute('aria-labelledby')).toBe(button.id);
-      expect(button.getAttribute('aria-expanded')).toBe('false');
-      expect(panel.hasAttribute('inert')).toBe(true);
-      button.click();
-      await harness.fixture.whenStable();
-      expect(button.getAttribute('aria-expanded')).toBe('true');
-      expect(panel.getAttribute('aria-hidden')).toBe('false');
-      expect(panel.hasAttribute('inert')).toBe(false);
-      button.click();
-      await harness.fixture.whenStable();
-      expect(panel.hasAttribute('inert')).toBe(true);
-    }
-  });
+  it.each([
+    ['/curso/iniciante', 7],
+    ['/curso/modelagem', 8],
+  ] as const)(
+    'presents the supplied modules without empty disclosures on %s',
+    async (url, count) => {
+      const harness = await RouterTestingHarness.create(url);
+      const page = harness.routeNativeElement!;
+      expect(page.querySelectorAll('.module-summary')).toHaveLength(count);
+      expect(page.querySelector('.module-trigger')).toBeNull();
+      expect(page.querySelector('.module-panel')).toBeNull();
+      expect(page.querySelector('.course-duration')).toBeNull();
+      expect(page.querySelector('.course-introduction')).toBeNull();
+      expect(page.querySelector('.provisional-note')).toBeNull();
+      expect(page.querySelectorAll('a.enrollment-button')).toHaveLength(2);
+    },
+  );
 });

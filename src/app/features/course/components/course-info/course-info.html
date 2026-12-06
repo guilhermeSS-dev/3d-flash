@@ -4,15 +4,15 @@
   @if (!presentation().name) {
     <p class="pending-note">Nome definitivo em breve.</p>
   }
-  <dl class="course-duration">
-    <div>
-      <dt>Duração</dt>
-      <dd [class.is-placeholder]="!presentation().duration">
-        {{ presentation().duration || 'A definir' }}
-      </dd>
-    </div>
-  </dl>
-  <p class="course-introduction" [class.is-placeholder]="!presentation().introduction">
-    {{ presentation().introduction || 'Descrição do curso em breve.' }}
-  </p>
+  @if (presentation().duration) {
+    <dl class="course-duration">
+      <div>
+        <dt>Duração</dt>
+        <dd>{{ presentation().duration }}</dd>
+      </div>
+    </dl>
+  }
+  @if (presentation().introduction) {
+    <p class="course-introduction">{{ presentation().introduction }}</p>
+  }
 </div>

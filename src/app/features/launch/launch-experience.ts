@@ -1,3 +1,4 @@
+import { siteAssets, imageSources } from '../../core/config/assets.config';
 import {
   animationFrameAt,
   drawRunnerFrame,
@@ -37,6 +38,8 @@ let nextId = 0;
 export class LaunchExperience {
   protected readonly session = inject(LaunchSessionService);
   protected readonly config = this.session.config;
+  protected readonly brandLogo = siteAssets.logo;
+  protected readonly imageSources = imageSources;
   protected readonly units = signal([
     { label: 'Dias', value: 0 },
     { label: 'Horas', value: 0 },
@@ -434,9 +437,7 @@ export class LaunchExperience {
     if (this.engine.running) this.engine.jump();
   }
   private matchesMedia(query: string): boolean {
-    return typeof window.matchMedia === 'function'
-      ? window.matchMedia(query).matches
-      : false;
+    return typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false;
   }
   protected play(): void {
     if (this.disposed || this.releasing || !['ready', 'over'].includes(this.mode())) return;

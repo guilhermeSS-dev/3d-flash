@@ -47,8 +47,32 @@ a {
   outline-offset: 5px;
 }
 
-:is(section, footer)[tabindex='-1']:focus-visible {
-  outline-offset: -3px;
+/* Restrict touch zoom on the landing and its nested scroll areas, including
+   course dialogs and the floating menu, while retaining normal touch panning.
+   Other routes and browser keyboard/wheel zoom keep their existing behavior. */
+.home-page,
+.home-page *,
+app-home-page app-floating-menu,
+app-home-page app-floating-menu * {
+  touch-action: pan-x pan-y;
+}
+
+/* Sections receive programmatic focus after anchor navigation.
+   Avoid drawing a large focus rectangle around entire content bands;
+   interactive controls retain their visible keyboard focus indicator. */
+:is(section, footer)[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Course dialog focus crosses Angular child-component boundaries (modules and
+   enrollment controls). Keep this scoped to the dialog, leaving other pages intact. */
+.course-modal:focus,
+.course-modal :focus {
+  outline: none;
+}
+.course-modal.course-modal--keyboard :focus-visible {
+  outline: 2px solid var(--color-course-muted);
+  outline-offset: 3px;
 }
 
 .sr-only {
