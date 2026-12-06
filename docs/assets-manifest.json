@@ -422,6 +422,21 @@
       "sha256_destination": "2e54b2906f8610a539815ca5a265fa20e8a21827545bdcab3ce31f68afd98223",
       "bytes_verified_equal": true,
       "status": "user_supplied"
+    },
+    {
+      "prefix": 30,
+      "description": "Curso Personalizados — imagem exclusiva do card da landing page",
+      "source": "Personalizados .jpg — enviado pelo usuário",
+      "destination": "public/assets/images/personalizados.jpg",
+      "width": 1000,
+      "height": 1000,
+      "mode": "RGB",
+      "has_alpha_channel": false,
+      "bytes": 417497,
+      "sha256_source": "cc1e22efd40bd7ae1761c23d83557339b908a4ab1cdcd860db8e7800b2473674",
+      "sha256_destination": "cc1e22efd40bd7ae1761c23d83557339b908a4ab1cdcd860db8e7800b2473674",
+      "bytes_verified_equal": true,
+      "status": "user_supplied"
     }
   ],
   "additional_user_assets": [

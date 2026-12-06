@@ -57,6 +57,7 @@ export class CoursePreviewSection {
       id: 'modelagem',
       label: 'o curso de modelagem',
       image: siteAssets.courses.modeling,
+      cardImage: { src: siteAssets.courses.modelingCard, width: 1000, height: 1000 },
       alt: 'Banner do curso de modelagem 3D',
       panorama: 'assets/images/banner-modelagem-horizontal.png',
     },

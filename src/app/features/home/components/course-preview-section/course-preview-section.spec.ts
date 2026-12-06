@@ -52,7 +52,7 @@ describe('Course banner modal', () => {
       expect(root.querySelector('.course-product')).toBeNull();
       const card = root.querySelectorAll<HTMLButtonElement>('.course-card')[index];
       expect(card.querySelector('img')?.getAttribute('src')).toBe(
-        index === 0 ? siteAssets.courses.beginnerCard : image,
+        index === 0 ? siteAssets.courses.beginnerCard : siteAssets.courses.modelingCard,
       );
       card.click();
       await fixture.whenStable();
