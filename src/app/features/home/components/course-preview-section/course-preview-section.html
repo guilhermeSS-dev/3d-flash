@@ -93,7 +93,7 @@
         <div class="course-modal-content">
           <app-course-info [presentation]="course.presentation" />
           <div class="enrollment-placement">
-            <app-enrollment-button [destination]="config.links.hotmart" />
+            <app-enrollment-button [destination]="enrollmentDestination()" />
           </div>
           <section class="course-modules" aria-labelledby="course-modal-title">
             <div class="modules-header">
@@ -103,7 +103,7 @@
             <app-course-accordion [modules]="course.modules" />
           </section>
           <div class="enrollment-placement enrollment-placement--bottom">
-            <app-enrollment-button [destination]="config.links.hotmart" />
+            <app-enrollment-button [destination]="enrollmentDestination()" />
           </div>
         </div>
       </div>

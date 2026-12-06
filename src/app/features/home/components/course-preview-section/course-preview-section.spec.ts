@@ -61,6 +61,23 @@ describe('Course banner modal', () => {
       expect(dialog.open).toBe(true);
       expect(dialog.querySelector('.course-modal-banner-image')?.getAttribute('src')).toBe(image);
       expect(dialog.querySelectorAll('.module-trigger')).toHaveLength(4);
+      const enrollments = dialog.querySelectorAll<HTMLAnchorElement | HTMLButtonElement>(
+        '.enrollment-button',
+      );
+      expect(enrollments).toHaveLength(2);
+      for (const button of enrollments) {
+        if (index === 1) {
+          expect(button.tagName).toBe('A');
+          expect(button.getAttribute('href')).toBe('https://pay.kiwify.com.br/PmrcGlx');
+          expect(button.getAttribute('target')).toBe('_blank');
+          expect(button.getAttribute('rel')).toContain('noopener');
+          expect(button.getAttribute('rel')).toContain('noreferrer');
+        } else {
+          expect(button.tagName).toBe('BUTTON');
+          expect((button as HTMLButtonElement).disabled).toBe(true);
+        }
+      }
+
       dialog.querySelector<HTMLButtonElement>('.course-modal-close')!.click();
       await fixture.whenStable();
       expect(root.querySelector('dialog')).toBeNull();

@@ -73,6 +73,11 @@ export class CoursePreviewSection {
     const id = this.selectedCourseId();
     return id ? courseCatalog[id] : null;
   });
+  protected readonly enrollmentDestination = computed(() =>
+    this.selectedCourseId() === 'modelagem'
+      ? this.config.links.personalizedEnrollment
+      : this.config.links.hotmart,
+  );
   protected readonly selectedCourseImage = computed(
     () => this.courses.find((course) => course.id === this.selectedCourseId())?.image ?? '',
   );
