@@ -1,7 +1,9 @@
+import { guardModalPinch } from './modal-pinch-guard';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   ElementRef,
   computed,
   inject,
@@ -40,6 +42,8 @@ interface CourseCard {
 })
 export class CoursePreviewSection {
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private stopPinchGuard: () => void = () => {};
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('courseDialog');
   private readonly modalBanner = viewChild<ElementRef<HTMLImageElement>>('modalBannerImage');
   private originImage: HTMLImageElement | null = null;
@@ -85,6 +89,10 @@ export class CoursePreviewSection {
     () => this.courses.find((course) => course.id === this.selectedCourseId())?.alt ?? '',
   );
 
+  constructor() {
+    this.destroyRef.onDestroy(() => this.stopPinchGuard());
+  }
+
   /** Only use a panorama after successful decoding. Missing assets fall back to the card artwork. */
   private async resolvePanorama(courseId: CourseId): Promise<string> {
     const course = this.courses.find((item) => item.id === courseId);
@@ -107,6 +115,7 @@ export class CoursePreviewSection {
     this.originImage = source;
     const sourceRect = source ? this.getRenderedImageRect(source) : null;
     const panorama = await this.resolvePanorama(courseId);
+    if (this.destroyRef.destroyed) return;
     this.panoramaSource.set(panorama);
     this.selectedCourseId.set(courseId);
     this.changeDetector.detectChanges();
@@ -121,6 +130,8 @@ export class CoursePreviewSection {
       return;
     }
 
+    this.stopPinchGuard();
+    this.stopPinchGuard = guardModalPinch(dialog.ownerDocument);
     dialog.showModal();
     dialog.focus({ preventScroll: true });
     this.changeDetector.detectChanges();
@@ -168,6 +179,7 @@ export class CoursePreviewSection {
     if (!dialog || !destination || !source || !sourceRect || !destinationRect ||
         !visibleSource || this.reducedMotion() || !this.validRect(sourceRect) || !this.validRect(destinationRect)) {
       dialog?.close();
+      this.stopPinchGuard();
       this.selectedCourseId.set(null);
       this.panoramaSource.set('');
       this.changeDetector.detectChanges();
@@ -206,6 +218,7 @@ export class CoursePreviewSection {
       destination.style.opacity = '';
       this.originImage = null;
       this.panoramaSource.set('');
+      this.stopPinchGuard();
       this.isTransitioning = false;
     }
   }
@@ -273,6 +286,7 @@ export class CoursePreviewSection {
       overflow: 'visible',
       pointerEvents: 'none',
       outline: 'none',
+      touchAction: 'pan-x pan-y',
       backgroundColor: withBackdrop ? 'rgba(0, 0, 0, 0.72)' : 'transparent',
       backdropFilter: withBackdrop ? 'blur(8px)' : 'none',
     });

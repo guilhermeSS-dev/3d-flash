@@ -127,6 +127,7 @@
   }
 }
 .course-modal {
+  touch-action: pan-x pan-y;
   position: fixed;
   inset: 50% auto auto 50%;
   display: flex;
@@ -204,6 +205,7 @@
   }
 }
 .course-modal-scroll {
+  touch-action: pan-x pan-y;
   flex: 1 1 auto;
   min-block-size: 0;
   overflow: auto;

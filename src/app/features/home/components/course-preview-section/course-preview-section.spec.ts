@@ -128,6 +128,61 @@ describe('Course banner modal', () => {
     expect(module.getAttribute('aria-expanded')).toBe('true');
   });
 
+  function touch(type: string, count: number, target: EventTarget = document): Event {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'touches', { value: Array.from({ length: count }, () => ({})) });
+    target.dispatchEvent(event);
+    return event;
+  }
+
+  it.each([0, 1])(
+    'blocks pinch in course %s while retaining one-finger scroll and releases on close',
+    async (index) => {
+      const fixture = TestBed.createComponent(CoursePreviewSection);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      expect(touch('touchstart', 2).defaultPrevented).toBe(false);
+      root.querySelectorAll<HTMLButtonElement>('.course-card')[index].click();
+      await fixture.whenStable();
+      const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
+      const scroll = dialog.querySelector('.course-modal-scroll')!;
+      expect(touch('touchstart', 1, scroll).defaultPrevented).toBe(false);
+      expect(touch('touchmove', 1, scroll).defaultPrevented).toBe(false);
+      expect(touch('touchstart', 2, scroll).defaultPrevented).toBe(true);
+      expect(touch('touchmove', 2, scroll).defaultPrevented).toBe(true);
+      expect(touch('touchend', 1, scroll).defaultPrevented).toBe(true);
+      expect(touch('touchmove', 1, scroll).defaultPrevented).toBe(true);
+      touch('touchend', 0, scroll);
+      expect(touch('touchstart', 1, scroll).defaultPrevented).toBe(false);
+      expect(touch('touchmove', 1, scroll).defaultPrevented).toBe(false);
+      for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
+        const gesture = new Event(type, { bubbles: true, cancelable: true });
+        scroll.dispatchEvent(gesture);
+        expect(gesture.defaultPrevented).toBe(true);
+      }
+      dialog.querySelector<HTMLButtonElement>('.course-modal-close')!.click();
+      await fixture.whenStable();
+      expect(touch('touchstart', 2).defaultPrevented).toBe(false);
+      const gesture = new Event('gesturestart', { cancelable: true });
+      document.dispatchEvent(gesture);
+      expect(gesture.defaultPrevented).toBe(false);
+    },
+  );
+
+  it('removes pinch listeners when the modal component is destroyed', async () => {
+    const fixture = TestBed.createComponent(CoursePreviewSection);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.course-card')!.click();
+    await fixture.whenStable();
+    expect(touch('touchstart', 2).defaultPrevented).toBe(true);
+    fixture.destroy();
+    expect(touch('touchstart', 2).defaultPrevented).toBe(false);
+    const gesture = new Event('gesturechange', { cancelable: true });
+    document.dispatchEvent(gesture);
+    expect(gesture.defaultPrevented).toBe(false);
+  });
+
   it.each(['cancel', 'click'])(
     'closes on native %s without leaving the course selected',
     async (type) => {
