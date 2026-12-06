@@ -72,7 +72,7 @@ describe('Application routing', () => {
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
       'Impressão 3D para iniciantes',
     );
-    expect(harness.routeNativeElement?.querySelectorAll('.module-trigger')).toHaveLength(4);
+    expect(harness.routeNativeElement?.querySelectorAll('.module-summary')).toHaveLength(7);
 
     await harness.navigateByUrl('/curso/modelagem');
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(

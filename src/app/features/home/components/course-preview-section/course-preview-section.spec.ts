@@ -64,7 +64,13 @@ describe('Course banner modal', () => {
       const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
       expect(dialog.open).toBe(true);
       expect(dialog.querySelector('.course-modal-banner-image')?.getAttribute('src')).toBe(image);
-      expect(dialog.querySelectorAll('.module-trigger')).toHaveLength(4);
+      expect(dialog.querySelectorAll('.module-heading')).toHaveLength(index === 0 ? 7 : 4);
+      if (index === 0) {
+        expect(dialog.querySelector('.course-duration')).toBeNull();
+        expect(dialog.querySelector('.course-introduction')).toBeNull();
+        expect(dialog.querySelector('.provisional-note')).toBeNull();
+        expect(dialog.querySelectorAll('.module-trigger')).toHaveLength(0);
+      }
       const enrollments = dialog.querySelectorAll<HTMLAnchorElement | HTMLButtonElement>(
         '.enrollment-button',
       );
@@ -136,7 +142,7 @@ describe('Course banner modal', () => {
     const fixture = TestBed.createComponent(CoursePreviewSection);
     await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
-    root.querySelector<HTMLButtonElement>('.course-card')!.click();
+    root.querySelectorAll<HTMLButtonElement>('.course-card')[1].click();
     await fixture.whenStable();
     const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
     const close = dialog.querySelector<HTMLButtonElement>('.course-modal-close')!;

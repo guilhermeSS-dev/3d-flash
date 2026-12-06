@@ -138,7 +138,7 @@ describe('Application acceptance structure', () => {
   });
 
   it('connects all four course disclosure states to their own labelled panels', async () => {
-    const harness = await RouterTestingHarness.create('/curso');
+    const harness = await RouterTestingHarness.create('/curso/modelagem');
     const page = harness.routeNativeElement!;
     const buttons = page.querySelectorAll<HTMLButtonElement>('.module-trigger');
     expect(buttons).toHaveLength(4);

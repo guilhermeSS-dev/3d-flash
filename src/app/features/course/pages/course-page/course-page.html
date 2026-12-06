@@ -19,7 +19,9 @@
     <section class="course-modules" aria-labelledby="modules-heading">
       <div class="modules-header">
         <h2 id="modules-heading">Módulos do curso</h2>
-        <p class="provisional-note">Conteúdo programático em atualização.</p>
+        @if (modules()[0]?.description) {
+          <p class="provisional-note">Conteúdo programático em atualização.</p>
+        }
       </div>
       <app-course-accordion [modules]="modules()" />
     </section>

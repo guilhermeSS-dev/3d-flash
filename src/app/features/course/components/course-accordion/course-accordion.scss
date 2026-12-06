@@ -16,6 +16,14 @@
   font-size: inherit;
 }
 
+.module-summary {
+  padding: 1.15rem 0.25rem;
+  color: var(--color-text);
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .module-trigger {
   display: flex;
   align-items: center;
