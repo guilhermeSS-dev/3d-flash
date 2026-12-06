@@ -1,3 +1,4 @@
+import { handleModalBackSwipe } from './modal-back-swipe';
 import { ModalHistory } from './modal-history';
 import { lockModalBackground, lockModalTransition } from './modal-scroll-lock';
 import { PanoramaPreloader } from './panorama-preloader';
@@ -55,6 +56,7 @@ export class CoursePreviewSection {
   );
   private pendingHistoryNavigation: string | null | undefined;
   private openRequest = 0;
+  private stopBackSwipe: () => void = () => {};
   private stopPinchGuard: () => void = () => {};
   private releaseBackgroundScroll: () => void = () => {};
   private releaseTransitionScroll: () => void = () => {};
@@ -105,6 +107,7 @@ export class CoursePreviewSection {
 
   constructor() {
     this.destroyRef.onDestroy(() => {
+      this.stopBackSwipe();
       this.modalHistory.dispose();
       this.releaseTransitionScroll();
       this.releaseBackgroundScroll();
@@ -165,6 +168,8 @@ export class CoursePreviewSection {
     this.releaseTransitionScroll = lockModalTransition(dialog.ownerDocument);
     this.stopPinchGuard();
     this.stopPinchGuard = guardModalPinch(dialog.ownerDocument);
+    this.stopBackSwipe();
+    this.stopBackSwipe = handleModalBackSwipe(dialog, () => { void this.closeCourse(); });
     dialog.showModal();
     this.modalHistory.open(courseId);
     dialog.focus({ preventScroll: true });
@@ -205,7 +210,7 @@ export class CoursePreviewSection {
   protected async closeCourse(): Promise<void> {
     if (this.isTransitioning || !this.selectedCourseId()) return;
     this.isTransitioning = true;
-    this.modalHistory.close();
+    this.stopBackSwipe();
     this.releaseTransitionScroll();
     this.releaseTransitionScroll = lockModalTransition(this.host.nativeElement.ownerDocument);
     const dialog = this.dialog()?.nativeElement;
@@ -225,6 +230,7 @@ export class CoursePreviewSection {
       this.originImage = null;
       this.releaseTransitionScroll();
       this.releaseBackgroundScroll();
+      this.modalHistory.close();
       this.finishTransition();
       return;
     }
@@ -262,6 +268,7 @@ export class CoursePreviewSection {
       this.stopPinchGuard();
       this.releaseTransitionScroll();
       this.releaseBackgroundScroll();
+      this.modalHistory.close();
       this.finishTransition();
     }
   }

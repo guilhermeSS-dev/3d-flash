@@ -361,6 +361,7 @@ describe('Course banner modal', () => {
           fail = reject;
         });
         root.querySelector<HTMLButtonElement>('.course-modal-close')!.click();
+        expect(window.history.back).not.toHaveBeenCalled();
         expect(touch('touchmove', 1).defaultPrevented).toBe(true);
         expect(document.body.style.position).toBe('fixed');
         await settle();
@@ -369,6 +370,7 @@ describe('Course banner modal', () => {
         expect(document.body.style.position).toBe(initialPosition);
         expect(root.querySelector('dialog')).toBeNull();
         expect(document.querySelector('dialog[aria-hidden="true"]')).toBeNull();
+        expect(window.history.back).toHaveBeenCalledOnce();
       } finally {
         if (animateDescriptor)
           Object.defineProperty(Element.prototype, 'animate', animateDescriptor);
