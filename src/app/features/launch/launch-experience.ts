@@ -434,9 +434,7 @@ export class LaunchExperience {
     if (this.engine.running) this.engine.jump();
   }
   private matchesMedia(query: string): boolean {
-    return typeof window.matchMedia === 'function'
-      ? window.matchMedia(query).matches
-      : false;
+    return typeof window.matchMedia === 'function' ? window.matchMedia(query).matches : false;
   }
   protected play(): void {
     if (this.disposed || this.releasing || !['ready', 'over'].includes(this.mode())) return;

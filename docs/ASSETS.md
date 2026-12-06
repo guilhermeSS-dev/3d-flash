@@ -23,7 +23,7 @@ O caminho de origem completo, dimensões, modo de cor, tamanho e SHA-256 de orig
 | 13      | `13-A8E30AE0-D4B1-4528-B808-D517EB872A0B.PNG` | `public/assets/images/pessoa-original.png`    | 1254 × 1254 | RGB  |
 | 14      | `14-FD354FB4-B347-4A09-9216-6F48508CBFE1.PNG` | `docs/references/mockup-desktop.png`          | 1024 × 1536 | RGB  |
 
-## Assets adicionais enviados para a landing
+## Assets adicionais iniciais (histórico)
 
 | Arquivo                | Uso                       |   Bytes | SHA-256                                                            |
 | ---------------------- | ------------------------- | ------: | ------------------------------------------------------------------ |
@@ -35,7 +35,7 @@ O caminho de origem completo, dimensões, modo de cor, tamanho e SHA-256 de orig
 ## Pendências e limites de fidelidade
 
 - **Pessoa original:** `pessoa-original.png` contém o xadrez incorporado aos pixels e permanece fora do Hero. A imagem ativa é `pessoa-hero-transparente.png`, preparada a partir do novo anexo do usuário com remoção do fundo branco. `pessoa.jpeg` permanece preservada como versão anterior.
-- **Chaveiro e4KC Motorsport:** o arquivo fornecido mostra “e4KC Motorsport”, enquanto a referência mostra “C4K Marketing”. A imagem divergente continua sem renderização.
+- **Chaveiro e4KC Motorsport:** o arquivo fornecido mostra “e4KC Motorsport”, enquanto a referência mostra “C4K Marketing”. O asset fornecido está ativo em `assets.config.ts`; a diferença em relação ao mockup original é histórica.
 - **Elementos não fornecidos separadamente:** fundo azul, divisórias onduladas, pedestais das capinhas e ícones sociais tridimensionais. Os elementos visuais atuais são aproximações da composição original.
 - **Recortes:** os PNGs originais permanecem inalterados. As franjas/artefatos de recorte devem ser avaliados no fundo azul da implementação.
 - **Margens e halos:** as imagens têm caixas transparentes e halos diferentes. A trajetória considera os limites visíveis dos objetos, e não somente a caixa completa do PNG.
@@ -47,4 +47,10 @@ Os 14 assets originais e seus estados de integridade permanecem descritos no man
 
 ## Uso futuro
 
-Os arquivos em `public/` são servidos a partir de `/assets/`. A presença de um arquivo nessa pasta não autoriza renderizar um asset marcado como pendente. Em particular, o chaveiro e4KC permanece bloqueado até receber o correspondente da referência.
+Os arquivos em `public/` são servidos relativamente à base da aplicação; no Pages, os assets ficam em `/3d-flash/assets/`. A presença de um arquivo nessa pasta não autoriza renderizar um asset marcado como pendente. O estado atual de renderização é definido por `assets.config.ts`, onde e4KC está habilitado.
+
+## Assets atuais da landing
+
+O catálogo de uso fica em `src/app/core/config/assets.config.ts`. O Hero usa `pessoa-hero-transparente.png`; os cards usam `iniciante-retrato.jpg` e `personalizados.jpg`; os panoramas dos modais usam `iniciante-paisagem.png` e `banner-modelagem-horizontal.png`. Shopee e STL usam `shopee.jpg` e `maker-world.jpg`. Os nomes técnicos antigos são preservados quando ainda servem de fallback ou histórico.
+
+Os hashes das adições posteriores também estão em `assets-manifest.json`. Antes de substituir um asset verificado, atualizar seu registro e executar `npm run verify:build` após compilar.

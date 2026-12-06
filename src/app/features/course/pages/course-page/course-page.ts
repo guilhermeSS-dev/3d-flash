@@ -21,13 +21,18 @@ export class CoursePage {
     initialValue: this.route.snapshot.paramMap,
   });
 
-  private readonly selectedCourse = computed(() => {
-    const courseId = this.routeParams().get('courseId') ?? 'iniciante';
-    return courseCatalog[courseId as keyof typeof courseCatalog] ?? courseCatalog.iniciante;
+  private readonly selectedCourseId = computed(() => {
+    const courseId = this.routeParams().get('courseId');
+    return courseId === 'modelagem' ? 'modelagem' : 'iniciante';
   });
+  private readonly selectedCourse = computed(() => courseCatalog[this.selectedCourseId()]);
+  protected readonly enrollmentDestination = computed(() =>
+    this.selectedCourseId() === 'modelagem'
+      ? siteConfig.links.personalizedEnrollment
+      : siteConfig.links.hotmart,
+  );
 
   protected readonly assets = siteAssets;
-  protected readonly config = siteConfig;
   protected readonly presentation = computed(() => this.selectedCourse().presentation);
   protected readonly modules = computed(() => this.selectedCourse().modules);
 }

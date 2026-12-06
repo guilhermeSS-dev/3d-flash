@@ -13,7 +13,7 @@
     <app-course-info [presentation]="presentation()" />
 
     <div class="enrollment-placement">
-      <app-enrollment-button [destination]="config.links.hotmart" />
+      <app-enrollment-button [destination]="enrollmentDestination()" />
     </div>
 
     <section class="course-modules" aria-labelledby="modules-heading">
@@ -27,7 +27,7 @@
     </section>
 
     <div class="enrollment-placement enrollment-placement--bottom">
-      <app-enrollment-button [destination]="config.links.hotmart" />
+      <app-enrollment-button [destination]="enrollmentDestination()" />
     </div>
 
     <a class="back-link" routerLink="/">

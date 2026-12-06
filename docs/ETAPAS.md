@@ -6,12 +6,21 @@ O histórico técnico das etapas 1 a 8 está documentado nos arquivos desta past
 
 Cards Iniciante/Modelagem, navegação para dados JSON independentes, seção Produtos com banner Shopee, substituição da imagem do Hero, menu sem âncora de Rodapé, manutenção das duas capinhas na seção Sobre e ajustes de testes/integridade. Consulte ETAPA-9.md.
 
-## Pendências de fechamento
+## Estado atual — 06/12/2026
 
-- URLs oficiais de Instagram, WhatsApp, inscrição e catálogo Shopee; apresentação comercial e conteúdo definitivo dos módulos.
-- Assets originais pendentes: chaveiro C4K Marketing, fonte, fundo, divisórias, pedestais e ícones sociais tridimensionais.
-- Comparação visual desktop/mobile; inspeção em tablets, zoom, teclado, movimento reduzido e tecnologias assistivas.
-- Validação de animações e desempenho em dispositivos reais.
-- Escolha da hospedagem e validação do fallback, MIME e cache no servidor.
+O site está publicado no GitHub Pages pela branch `develop`. O Hero usa a imagem transparente fornecida; os cinco chaveiros ativos incluem e4KC Motorsport. O menu tem seis âncoras, com Indicações e Arquivos STL.
 
-Os relatórios anteriores permanecem como registro histórico das etapas que descrevem. O inventário do build em release-manifest.json precisa ser regenerado após a próxima compilação aprovada.
+Os cursos Iniciante e Personalizados possuem sete e oito módulos reais, sem descrições ou duração inventadas. Os cards abrem modais com banners horizontais independentes. As páginas separadas continuam disponíveis e cada curso utiliza seu próprio checkout. Os modais integram histórico, gesto de borda e restauração de scroll.
+
+A experiência de lançamento está implementada e desativada em `launch-schedule.json`. A data continua em 06/12/2026 às 19h07, `America/Sao_Paulo`.
+
+URLs, banners e textos fornecidos já estão configurados. Os relatórios `ETAPA-*.md` permanecem como registro histórico, incluindo pendências que foram resolvidas depois. Consulte o [README](../README.md), [PRODUCAO.md](PRODUCAO.md) e [LANCAMENTO.md](LANCAMENTO.md) para instruções atuais.
+
+## Melhorias e validação restante
+
+- Otimização das imagens grandes, preservando originais e integridade.
+- Redução do tamanho do SCSS dos modais, atualmente com aviso de orçamento.
+- Comparação visual em diferentes telas e validação de gestos, teclado, movimento reduzido e tecnologias assistivas.
+- Medição de desempenho e áudio em dispositivos físicos.
+
+O inventário em `release-manifest.json` é histórico e pode ser regenerado após uma compilação aprovada.

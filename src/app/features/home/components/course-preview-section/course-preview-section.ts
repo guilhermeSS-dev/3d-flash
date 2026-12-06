@@ -80,10 +80,15 @@ export class CoursePreviewSection {
     },
     {
       id: 'modelagem',
-      label: 'o curso de modelagem',
+      label: 'o curso de Personalizados',
       image: siteAssets.courses.modeling,
-      cardImage: { src: siteAssets.courses.modelingCard, width: 1000, height: 1000, trimSides: true },
-      alt: 'Banner do curso de modelagem 3D',
+      cardImage: {
+        src: siteAssets.courses.modelingCard,
+        width: 1000,
+        height: 1000,
+        trimSides: true,
+      },
+      alt: 'Banner do curso de Personalizados',
       panorama: 'assets/images/banner-modelagem-horizontal.png',
     },
   ];
@@ -116,11 +121,14 @@ export class CoursePreviewSection {
     });
     afterNextRender(() => {
       if (typeof IntersectionObserver === 'undefined') return;
-      const observer = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        for (const course of this.courses) void this.panoramaPreloader.prepare(course.panorama);
-      }, { rootMargin: '600px 0px' });
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          observer.disconnect();
+          for (const course of this.courses) void this.panoramaPreloader.prepare(course.panorama);
+        },
+        { rootMargin: '600px 0px' },
+      );
       observer.observe(this.host.nativeElement);
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
@@ -149,8 +157,13 @@ export class CoursePreviewSection {
     this.selectedCourseId.set(courseId);
     this.changeDetector.detectChanges();
     void preparation.then((loaded) => {
-      if (!loaded && !this.destroyRef.destroyed && request === this.openRequest &&
-          this.selectedCourseId() === courseId) this.panoramaSource.set(course.image);
+      if (
+        !loaded &&
+        !this.destroyRef.destroyed &&
+        request === this.openRequest &&
+        this.selectedCourseId() === courseId
+      )
+        this.panoramaSource.set(course.image);
     });
 
     const dialog = this.dialog()?.nativeElement;
@@ -169,13 +182,21 @@ export class CoursePreviewSection {
     this.stopPinchGuard();
     this.stopPinchGuard = guardModalPinch(dialog.ownerDocument);
     this.stopBackSwipe();
-    this.stopBackSwipe = handleModalBackSwipe(dialog, () => { void this.closeCourse(); });
+    this.stopBackSwipe = handleModalBackSwipe(dialog, () => {
+      void this.closeCourse();
+    });
     dialog.showModal();
     this.modalHistory.open(courseId);
     dialog.focus({ preventScroll: true });
     this.changeDetector.detectChanges();
     const destinationRect = this.getRenderedImageRect(destination);
-    if (!source || !sourceRect || this.reducedMotion() || !this.validRect(sourceRect) || !this.validRect(destinationRect)) {
+    if (
+      !source ||
+      !sourceRect ||
+      this.reducedMotion() ||
+      !this.validRect(sourceRect) ||
+      !this.validRect(destinationRect)
+    ) {
       this.releaseTransitionScroll();
       this.finishTransition();
       return;
@@ -187,7 +208,10 @@ export class CoursePreviewSection {
     try {
       const original = this.createMovingImage(layer, source, sourceRect);
       const endOriginal = this.fitRect(sourceRect.width / sourceRect.height, destinationRect);
-      const beginPanorama = this.fitRect(destinationRect.width / destinationRect.height, sourceRect);
+      const beginPanorama = this.fitRect(
+        destinationRect.width / destinationRect.height,
+        sourceRect,
+      );
       const panoramic = this.createMovingImage(layer, destination, beginPanorama);
       panoramic.style.opacity = '0';
       layer.showModal();
@@ -218,10 +242,23 @@ export class CoursePreviewSection {
     const source = this.originImage;
     const sourceRect = source ? this.getRenderedImageRect(source) : null;
     const destinationRect = destination ? this.getRenderedImageRect(destination) : null;
-    const visibleSource = sourceRect && sourceRect.bottom > 0 && sourceRect.top < innerHeight &&
-      sourceRect.right > 0 && sourceRect.left < innerWidth;
-    if (!dialog || !destination || !source || !sourceRect || !destinationRect ||
-        !visibleSource || this.reducedMotion() || !this.validRect(sourceRect) || !this.validRect(destinationRect)) {
+    const visibleSource =
+      sourceRect &&
+      sourceRect.bottom > 0 &&
+      sourceRect.top < innerHeight &&
+      sourceRect.right > 0 &&
+      sourceRect.left < innerWidth;
+    if (
+      !dialog ||
+      !destination ||
+      !source ||
+      !sourceRect ||
+      !destinationRect ||
+      !visibleSource ||
+      this.reducedMotion() ||
+      !this.validRect(sourceRect) ||
+      !this.validRect(destinationRect)
+    ) {
       dialog?.close();
       this.stopPinchGuard();
       this.selectedCourseId.set(null);
@@ -283,7 +320,8 @@ export class CoursePreviewSection {
       void this.closeCourse();
     } else if (!this.selectedCourseId()) {
       const index = this.courses.findIndex((course) => course.id === courseId);
-      if (index >= 0) this.host.nativeElement.querySelectorAll<HTMLButtonElement>('.course-card')[index]?.click();
+      if (index >= 0)
+        this.host.nativeElement.querySelectorAll<HTMLButtonElement>('.course-card')[index]?.click();
     }
   }
 
@@ -305,22 +343,45 @@ export class CoursePreviewSection {
   private fitRect(aspect: number, bounds: DOMRect): DOMRect {
     const width = Math.min(bounds.width, bounds.height * aspect);
     const height = width / aspect;
-    return new DOMRect(bounds.left + (bounds.width - width) / 2,
-      bounds.top + (bounds.height - height) / 2, width, height);
+    return new DOMRect(
+      bounds.left + (bounds.width - width) / 2,
+      bounds.top + (bounds.height - height) / 2,
+      width,
+      height,
+    );
   }
 
-  private animateRect(image: HTMLImageElement, from: DOMRect, to: DOMRect,
-    opacity: number[], offset: number[]): Promise<Animation> {
-    const animation = image.animate([
-      { transform: this.transformFrame(from.left, from.top, 1), opacity: opacity[0], offset: offset[0] },
-      { transform: this.transformFrame(
-          from.left + (to.left - from.left) * 0.25,
-          from.top + (to.top - from.top) * 0.25,
-          1 + (to.width / from.width - 1) * 0.25,
-        ), opacity: opacity[1], offset: offset[1] },
-      { transform: this.transformFrame(to.left, to.top, to.width / from.width),
-        opacity: opacity[2], offset: offset[2] },
-    ], { duration: this.transitionDuration, easing: this.transitionEasing, fill: 'forwards' });
+  private animateRect(
+    image: HTMLImageElement,
+    from: DOMRect,
+    to: DOMRect,
+    opacity: number[],
+    offset: number[],
+  ): Promise<Animation> {
+    const animation = image.animate(
+      [
+        {
+          transform: this.transformFrame(from.left, from.top, 1),
+          opacity: opacity[0],
+          offset: offset[0],
+        },
+        {
+          transform: this.transformFrame(
+            from.left + (to.left - from.left) * 0.25,
+            from.top + (to.top - from.top) * 0.25,
+            1 + (to.width / from.width - 1) * 0.25,
+          ),
+          opacity: opacity[1],
+          offset: offset[1],
+        },
+        {
+          transform: this.transformFrame(to.left, to.top, to.width / from.width),
+          opacity: opacity[2],
+          offset: offset[2],
+        },
+      ],
+      { duration: this.transitionDuration, easing: this.transitionEasing, fill: 'forwards' },
+    );
     return animation.finished;
   }
 
@@ -373,7 +434,8 @@ export class CoursePreviewSection {
     const box = element.getBoundingClientRect();
     const style = getComputedStyle(element);
     const naturalWidth = element.naturalWidth || Number(element.getAttribute('width')) || box.width;
-    const naturalHeight = element.naturalHeight || Number(element.getAttribute('height')) || box.height;
+    const naturalHeight =
+      element.naturalHeight || Number(element.getAttribute('height')) || box.height;
 
     if (
       !box.width ||

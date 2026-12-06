@@ -76,7 +76,7 @@ describe('Application routing', () => {
 
     await harness.navigateByUrl('/curso/modelagem');
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
-      'Modelagem 3D para impressão',
+      'Personalizados',
     );
     const titles = Array.from(
       harness.routeNativeElement?.querySelectorAll('.module-summary') ?? [],
@@ -85,13 +85,14 @@ describe('Application routing', () => {
     expect(titles[0]).toContain('Desbloqueie seu potencial');
   });
 
-  it('uses the supplied Hero image and keeps the mismatched keychain unavailable', async () => {
+  it('uses the supplied Hero image and renders all five approved keychains', async () => {
     const harness = await RouterTestingHarness.create('/');
     const page = harness.routeNativeElement;
     const heroImage = page?.querySelector<HTMLImageElement>('[data-person-slot] img');
 
     expect(heroImage?.getAttribute('src')).toBe('assets/images/pessoa-hero-transparente.png');
-    expect(page?.querySelector('[data-keychain="e4kc-motorsport"] img')).toBeNull();
+    expect(page?.querySelector('[data-keychain="e4kc-motorsport"] img')).not.toBeNull();
+    expect(page?.querySelectorAll('app-floating-keychains img')).toHaveLength(5);
   });
 
   it('shares one enrollment destination and keeps the floating menu off the course page', async () => {
@@ -102,10 +103,31 @@ describe('Application routing', () => {
       const button = element.componentInstance as EnrollmentButton;
       expect(button.destination()).toBe(siteConfig.links.hotmart);
     }
-    expect(harness.routeNativeElement?.querySelectorAll('app-course-accordion button').length).toBe(
-      4,
-    );
+    expect(harness.routeNativeElement?.querySelectorAll('.module-summary')).toHaveLength(7);
+    expect(harness.routeNativeElement?.querySelector('app-course-accordion button')).toBeNull();
     expect(harness.routeNativeElement?.querySelector('.menu-visual, app-floating-menu')).toBeNull();
+  });
+
+  it('updates both enrollment links when switching course routes and handles unknown course IDs', async () => {
+    const harness = await RouterTestingHarness.create('/curso/modelagem');
+    for (const [url, title, checkout] of [
+      ['/curso/modelagem', 'Personalizados', siteConfig.links.personalizedEnrollment],
+      ['/curso/iniciante', 'Impressão 3D para iniciantes', siteConfig.links.hotmart],
+      ['/curso/modelagem', 'Personalizados', siteConfig.links.personalizedEnrollment],
+      ['/curso/desconhecido', 'Impressão 3D para iniciantes', siteConfig.links.hotmart],
+    ]) {
+      await harness.navigateByUrl(url);
+      expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(title);
+      const links =
+        harness.routeNativeElement!.querySelectorAll<HTMLAnchorElement>('a.enrollment-button');
+      expect(links).toHaveLength(2);
+      for (const link of links) {
+        expect(link.getAttribute('href')).toBe(checkout);
+        expect(link.target).toBe('_blank');
+        expect(link.rel).toContain('noopener');
+        expect(link.rel).toContain('noreferrer');
+      }
+    }
   });
 
   it('resolves each menu anchor to a focusable section and supports selecting it again', async () => {

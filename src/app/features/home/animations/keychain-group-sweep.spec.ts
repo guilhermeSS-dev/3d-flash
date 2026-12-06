@@ -38,7 +38,7 @@ function groupFixture(width: number): {
       };
   const poses: Readonly<Record<string, readonly [number, number, number, number]>> = {
     'ro-modas': [mobile ? 0.05 : 0.04, mobile ? 0.22 : 0.12, 0.12, 13],
-    'ro-cabelos': [mobile ? 0.25 : 0.24, mobile ? 0.22 : 0.12, 0.12, 10],
+    'e4kc-motorsport': [mobile ? 0.275 : 0.265, mobile ? 0.22 : 0.12, 0.07, 10],
     'brasileira-acai': [0.03, mobile ? 0.46 : 0.37, 0.12, -13],
     'leca-tintas': [0.23, mobile ? 0.46 : 0.37, 0.16, 16],
     'v-motos-racing': [mobile ? 0.08 : 0.05, mobile ? 0.71 : 0.66, mobile ? 0.08 : 0.09, -20],
@@ -85,27 +85,57 @@ function groupFixture(width: number): {
   const heroCopy = mobile
     ? content(scene.height + 18, 240)
     : { left: contentLeft, top: 100, width: contentWidth * 0.43, height: 300 };
+  const input: KeychainRouteInput = {
+    width,
+    origin: { x: leader.left + leader.width / 2, y: leader.top + leader.height / 2 },
+    heroScene: scene,
+    sections,
+    formation: content(sections.contact.top + 220, footprint.height + 40),
+    footprint,
+    clearance: config.routeClearancePx,
+    corridor,
+    obstacles: [
+      { id: 'hero-copy-and-course-button', section: 'hero', rect: heroCopy },
+      { id: 'about-copy', section: 'about', rect: content(sections.about.top + 80, 80) },
+      { id: 'about-products', section: 'about', rect: content(sections.about.top + 180, 170) },
+      { id: 'course-copy', section: 'course', rect: content(sections.course.top + 80, 80) },
+      { id: 'course-product', section: 'course', rect: content(sections.course.top + 180, 210) },
+      { id: 'course-button', section: 'course', rect: content(sections.course.top + 470, 50) },
+      { id: 'contact-copy', section: 'contact', rect: content(sections.contact.top + 70, 70) },
+      { id: 'social-buttons', section: 'contact', rect: content(sections.contact.top + 70, 70) },
+    ],
+  };
+  // The browser layout applies these reserves before starting the scroll driver.
+  // Reproduce that step instead of feeding an unreserved wide-screen layout.
+  const spacing = buildKeychainRoute(input).requiredSpacing;
+  const shift = (rect: RouteRect, amount: number): RouteRect => ({
+    ...rect,
+    top: rect.top + amount,
+  });
   return {
     members,
     input: {
-      width,
-      origin: { x: leader.left + leader.width / 2, y: leader.top + leader.height / 2 },
-      heroScene: scene,
-      sections,
-      formation: content(sections.contact.top + 220, footprint.height + 40),
-      footprint,
-      clearance: config.routeClearancePx,
-      corridor,
-      obstacles: [
-        { id: 'hero-copy-and-course-button', section: 'hero', rect: heroCopy },
-        { id: 'about-copy', section: 'about', rect: content(sections.about.top + 80, 80) },
-        { id: 'about-products', section: 'about', rect: content(sections.about.top + 180, 170) },
-        { id: 'course-copy', section: 'course', rect: content(sections.course.top + 80, 80) },
-        { id: 'course-product', section: 'course', rect: content(sections.course.top + 180, 210) },
-        { id: 'course-button', section: 'course', rect: content(sections.course.top + 470, 50) },
-        { id: 'contact-copy', section: 'contact', rect: content(sections.contact.top + 70, 70) },
-        { id: 'social-buttons', section: 'contact', rect: content(sections.contact.top + 70, 70) },
-      ],
+      ...input,
+      sections: {
+        ...input.sections,
+        course: shift(input.sections.course, spacing.beforeCourse),
+        contact: shift(input.sections.contact, spacing.beforeCourse + spacing.beforeContact),
+      },
+      formation: {
+        ...shift(input.formation, spacing.beforeCourse + spacing.beforeContact),
+        height: Math.max(input.formation.height, spacing.formationHeight),
+      },
+      obstacles: input.obstacles.map((obstacle) => ({
+        ...obstacle,
+        rect: shift(
+          obstacle.rect,
+          obstacle.section === 'contact'
+            ? spacing.beforeCourse + spacing.beforeContact
+            : obstacle.section === 'course'
+              ? spacing.beforeCourse
+              : 0,
+        ),
+      })),
     },
   };
 }
@@ -258,7 +288,7 @@ describe('Keychain group envelope across the complete reversible route', () => {
         )
         .join('');
       const blocked = document.createElement('div');
-      blocked.dataset['keychain'] = 'e4kc-motorsport';
+      blocked.dataset['keychain'] = 'unavailable-keychain';
       blocked.style.transform = 'translateZ(3px)';
       root.append(blocked);
       const route = buildKeychainRoute(input);
