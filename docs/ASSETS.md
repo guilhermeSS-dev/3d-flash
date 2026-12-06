@@ -1,6 +1,6 @@
 # Assets da 3D Flash
 
-Os 14 arquivos recebidos originalmente foram preservados e copiados byte a byte. Os quatro assets adicionais enviados para a implementação da landing estão inventariados separadamente em [assets-manifest.json](assets-manifest.json), com SHA-256 calculado sobre os arquivos versionados. Nenhuma imagem foi recortada, otimizada ou editada. Os mockups ficam exclusivamente em `docs/references/`; os arquivos de produção ficam em `public/assets/`.
+Os 14 arquivos recebidos originalmente foram preservados e copiados byte a byte. Os quatro assets adicionais enviados para a implementação da landing estão inventariados separadamente em [assets-manifest.json](assets-manifest.json), com SHA-256 calculado sobre os arquivos versionados. Os originais permanecem inalterados; cópias WebP de entrega são geradas separadamente, sem recortes. Os mockups ficam exclusivamente em `docs/references/`; os arquivos de produção ficam em `public/assets/`.
 
 ## Inventário original
 
@@ -34,7 +34,7 @@ O caminho de origem completo, dimensões, modo de cor, tamanho e SHA-256 de orig
 
 ## Pendências e limites de fidelidade
 
-- **Pessoa original:** `pessoa-original.png` contém o xadrez incorporado aos pixels e permanece fora do Hero. A imagem ativa é `pessoa-hero-transparente.png`, preparada a partir do novo anexo do usuário com remoção do fundo branco. `pessoa.jpeg` permanece preservada como versão anterior.
+- **Pessoa original:** `pessoa-original.png` contém o xadrez incorporado aos pixels e permanece fora do Hero. A origem da imagem ativa é `pessoa-hero-transparente.png`, preparada anteriormente a partir do anexo do usuário; a entrega atual usa sua cópia WebP. `pessoa.jpeg` permanece preservada como versão anterior.
 - **Chaveiro e4KC Motorsport:** o arquivo fornecido mostra “e4KC Motorsport”, enquanto a referência mostra “C4K Marketing”. O asset fornecido está ativo em `assets.config.ts`; a diferença em relação ao mockup original é histórica.
 - **Elementos não fornecidos separadamente:** fundo azul, divisórias onduladas, pedestais das capinhas e ícones sociais tridimensionais. Os elementos visuais atuais são aproximações da composição original.
 - **Recortes:** os PNGs originais permanecem inalterados. As franjas/artefatos de recorte devem ser avaliados no fundo azul da implementação.
@@ -51,6 +51,14 @@ Os arquivos em `public/` são servidos relativamente à base da aplicação; no 
 
 ## Assets atuais da landing
 
-O catálogo de uso fica em `src/app/core/config/assets.config.ts`. O Hero usa `pessoa-hero-transparente.png`; os cards usam `iniciante-retrato.jpg` e `personalizados.jpg`; os panoramas dos modais usam `iniciante-paisagem.png` e `banner-modelagem-horizontal.png`. Shopee e STL usam `shopee.jpg` e `maker-world.jpg`. Os nomes técnicos antigos são preservados quando ainda servem de fallback ou histórico.
+O catálogo de uso fica em `src/app/core/config/assets.config.ts`. O Hero usa `pessoa-hero-transparente.webp`; os cards usam `iniciante-retrato.webp` e `personalizados.webp`; os panoramas dos modais usam `iniciante-paisagem.webp` e `banner-modelagem-horizontal.webp`. Shopee e STL usam `shopee.webp` e `maker-world.webp`. Os nomes técnicos antigos são preservados quando ainda servem de fallback ou histórico.
 
 Os hashes das adições posteriores também estão em `assets-manifest.json`. Antes de substituir um asset verificado, atualizar seu registro e executar `npm run verify:build` após compilar.
+
+## Otimização de entrega
+
+A aplicação usa cópias WebP registradas em `optimized-images-manifest.json`, com variantes de largura para logo, Hero, capinhas e banners verticais. `src/app/core/config/image-variants.generated.json` contém os `srcset`. As cópias horizontais dos modais conservam as dimensões originais, evitando alterar a geometria da animação.
+
+Os cinco chaveiros ativos usam WebP sem perdas: pixels RGBA e dimensões são verificados contra os PNGs originais durante a geração. Nas demais cópias, a compressão mantém qualidade alta e a transparência é verificada sem perdas. Não há recorte nem geração de conteúdo novo. As versões menores usam somente redimensionamento proporcional.
+
+Regenerar com `python scripts/optimize-site-images.py` (Pillow com suporte a WebP). `npm run verify:build` verifica SHA-256 dos originais e das versões otimizadas, sem relaxar o manifesto dos originais. Fontes, sprites/GIFs do jogo, QR e ícone de menu permanecem preservados.

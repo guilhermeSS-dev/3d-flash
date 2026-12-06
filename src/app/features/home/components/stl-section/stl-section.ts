@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { siteAssets } from '../../../../core/config/assets.config';
+import { siteAssets, imageSources } from '../../../../core/config/assets.config';
 import { siteConfig } from '../../../../core/config/site.config';
 
 @Component({
@@ -11,5 +11,6 @@ import { siteConfig } from '../../../../core/config/site.config';
 })
 export class StlSection {
   protected readonly assets = siteAssets;
+  protected readonly imageSources = imageSources;
   protected readonly config = siteConfig;
 }

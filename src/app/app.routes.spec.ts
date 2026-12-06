@@ -90,7 +90,7 @@ describe('Application routing', () => {
     const page = harness.routeNativeElement;
     const heroImage = page?.querySelector<HTMLImageElement>('[data-person-slot] img');
 
-    expect(heroImage?.getAttribute('src')).toBe('assets/images/pessoa-hero-transparente.png');
+    expect(heroImage?.getAttribute('src')).toBe('assets/images/pessoa-hero-transparente.webp');
     expect(page?.querySelector('[data-keychain="e4kc-motorsport"] img')).not.toBeNull();
     expect(page?.querySelectorAll('app-floating-keychains img')).toHaveLength(5);
   });

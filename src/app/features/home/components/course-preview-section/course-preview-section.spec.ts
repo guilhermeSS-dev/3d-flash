@@ -45,8 +45,8 @@ describe('Course banner modal', () => {
   });
 
   it.each([
-    [0, 'assets/images/iniciante-paisagem.png'],
-    [1, 'assets/images/banner-modelagem-horizontal.png'],
+    [0, 'assets/images/iniciante-paisagem.webp'],
+    [1, 'assets/images/banner-modelagem-horizontal.webp'],
   ] as const)(
     'opens course %s with the current banner and closes through its close button',
     async (index, image) => {
@@ -59,6 +59,10 @@ describe('Course banner modal', () => {
         index === 0 ? siteAssets.courses.beginnerCard : siteAssets.courses.modelingCard,
       );
       expect(card.querySelector('.course-card-image--trim-sides') !== null).toBe(index === 1);
+      const cardImage = card.querySelector<HTMLImageElement>('img')!;
+      expect(cardImage.getAttribute('srcset')).toContain('-640.webp 640w');
+      expect(cardImage.getAttribute('srcset')).toContain(cardImage.getAttribute('src')!);
+      expect(cardImage.getAttribute('sizes')).toContain('90vw');
       card.click();
       await fixture.whenStable();
       const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
@@ -186,8 +190,8 @@ describe('Course banner modal', () => {
       expect(root.querySelector<HTMLDialogElement>('dialog')?.open).toBe(true);
       const panorama =
         index === 0
-          ? 'assets/images/iniciante-paisagem.png'
-          : 'assets/images/banner-modelagem-horizontal.png';
+          ? 'assets/images/iniciante-paisagem.webp'
+          : 'assets/images/banner-modelagem-horizontal.webp';
       expect(root.querySelector('.course-modal-banner-image')?.getAttribute('src')).toBe(panorama);
       expect(images).toHaveLength(1);
       root.querySelector<HTMLButtonElement>('.course-modal-close')!.click();
@@ -209,14 +213,14 @@ describe('Course banner modal', () => {
     await fixture.whenStable();
     cards[0].click();
     expect(images.map((image) => image.src)).toEqual([
-      'assets/images/banner-modelagem-horizontal.png',
-      'assets/images/iniciante-paisagem.png',
+      'assets/images/banner-modelagem-horizontal.webp',
+      'assets/images/iniciante-paisagem.webp',
     ]);
     images[0].onerror?.();
     await Promise.resolve();
     await fixture.whenStable();
     expect(root.querySelector('.course-modal-banner-image')?.getAttribute('src')).toBe(
-      'assets/images/iniciante-paisagem.png',
+      'assets/images/iniciante-paisagem.webp',
     );
     images[1].onerror?.();
     await Promise.resolve();
@@ -250,8 +254,8 @@ describe('Course banner modal', () => {
     expect(images).toHaveLength(0);
     intersect([{ isIntersecting: true }]);
     expect(images.map((image) => image.src)).toEqual([
-      'assets/images/iniciante-paisagem.png',
-      'assets/images/banner-modelagem-horizontal.png',
+      'assets/images/iniciante-paisagem.webp',
+      'assets/images/banner-modelagem-horizontal.webp',
     ]);
     expect(disconnect).toHaveBeenCalled();
     fixture.destroy();

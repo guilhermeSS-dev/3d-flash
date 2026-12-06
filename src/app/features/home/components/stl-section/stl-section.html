@@ -13,6 +13,8 @@
       >
         <img
           [src]="assets.stlBanner"
+          [attr.srcset]="imageSources[assets.stlBanner] || null"
+          sizes="(max-width: 47.99rem) 90vw, (max-width: 80rem) 55vw, 720px"
           alt="Arquivos STL e modelos para impressão 3D no MakerWorld"
           width="1254"
           height="1254"

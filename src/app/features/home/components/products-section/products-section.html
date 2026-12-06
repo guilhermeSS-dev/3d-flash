@@ -19,6 +19,8 @@
         >
           <img
             [src]="assets.productsBanner"
+            [attr.srcset]="imageSources[assets.productsBanner] || null"
+            sizes="(max-width: 47.99rem) 90vw, (max-width: 80rem) 55vw, 720px"
             alt="Produtos da 3D Flash para impressão 3D — confira na Shopee"
             width="1199"
             height="1312"
@@ -34,6 +36,8 @@
         >
           <img
             [src]="assets.productsBanner"
+            [attr.srcset]="imageSources[assets.productsBanner] || null"
+            sizes="(max-width: 47.99rem) 90vw, (max-width: 80rem) 55vw, 720px"
             alt=""
             width="1199"
             height="1312"

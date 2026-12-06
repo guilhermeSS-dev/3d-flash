@@ -74,7 +74,7 @@ describe('Application acceptance structure', () => {
   it('renders the Shopee products banner as a safe storefront link without a pending notice', async () => {
     const harness = await RouterTestingHarness.create('/');
     const products = harness.routeNativeElement?.querySelector('#produtos');
-    expect(products?.querySelector('img')?.getAttribute('src')).toBe('assets/images/shopee.jpg');
+    expect(products?.querySelector('img')?.getAttribute('src')).toBe('assets/images/shopee.webp');
     const link = products?.querySelector<HTMLAnchorElement>('a.products-banner');
     expect(link?.getAttribute('href')).toBe('https://collshp.com/3dflash.oficial?view=storefront');
     expect(link?.target).toBe('_blank');
@@ -107,7 +107,9 @@ describe('Application acceptance structure', () => {
     const page = harness.routeNativeElement!;
     expect(page.querySelector('#produtos .section-label')?.textContent).toBe('INDICAÇÕES 3D FLASH');
     const section = page.querySelector('#arquivos-stl')!;
-    expect(section.querySelector('img')?.getAttribute('src')).toBe('assets/images/maker-world.jpg');
+    expect(section.querySelector('img')?.getAttribute('src')).toBe(
+      'assets/images/maker-world.webp',
+    );
     const link = section.querySelector('a')!;
     expect(link.getAttribute('href')).toBe(
       'https://makerworld.com/en/@gustavonatan?appSharePlatform=copy',

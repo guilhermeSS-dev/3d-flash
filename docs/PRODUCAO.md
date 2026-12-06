@@ -67,6 +67,6 @@ Não existe servidor próprio de horário: a API externa fornece UTC, com fallba
 
 ## Manutenção e limites
 
-Otimizar imagens pode melhorar a primeira visita; preservar os originais e atualizar os hashes verificados quando necessário. O aviso de orçamento de SCSS dos modais não impede o build, mas deve continuar visível até uma redução real de tamanho.
+As cópias WebP e variantes responsivas são geradas por `scripts/optimize-site-images.py`. Preservar os originais, regenerar as cópias e os manifestos após substituições e verificar a qualidade e os hashes. O build confere também `docs/optimized-images-manifest.json`. O aviso de orçamento de SCSS dos modais não impede o build, mas deve continuar visível até uma redução real de tamanho.
 
 Os testes automatizados não substituem inspeção visual, tecnologias assistivas, medições de desempenho e validação das URLs externas. Os relatórios `ETAPA-*.md` são históricos. Para o funcionamento atual, use este guia e o [README](../README.md).

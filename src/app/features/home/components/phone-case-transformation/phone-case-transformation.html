@@ -6,6 +6,8 @@
   <img
     class="case-image case-image--digital"
     [src]="assets.phoneCase.digital"
+    [attr.srcset]="imageSources[assets.phoneCase.digital] || null"
+    sizes="(max-width: 47.99rem) 38vw, 280px"
     alt=""
     aria-hidden="true"
     width="1024"
@@ -16,6 +18,8 @@
   <img
     class="case-image case-image--physical"
     [src]="assets.phoneCase.physical"
+    [attr.srcset]="imageSources[assets.phoneCase.physical] || null"
+    sizes="(max-width: 47.99rem) 38vw, 280px"
     alt=""
     aria-hidden="true"
     width="1024"

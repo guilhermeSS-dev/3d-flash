@@ -15,7 +15,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { siteAssets } from '../../../../core/config/assets.config';
+import { siteAssets, imageSources } from '../../../../core/config/assets.config';
 import { siteConfig } from '../../../../core/config/site.config';
 import { CourseAccordion } from '../../../course/components/course-accordion/course-accordion';
 import { CourseInfo } from '../../../course/components/course-info/course-info';
@@ -68,6 +68,7 @@ export class CoursePreviewSection {
   private readonly transitionEasing = 'cubic-bezier(0.22, 0.75, 0.25, 1)';
 
   protected readonly assets = siteAssets;
+  protected readonly imageSources = imageSources;
   protected readonly config = siteConfig;
   protected readonly courses: readonly CourseCard[] = [
     {
@@ -76,7 +77,7 @@ export class CoursePreviewSection {
       image: siteAssets.courses.beginner,
       cardImage: { src: siteAssets.courses.beginnerCard, width: 1199, height: 1312 },
       alt: 'Banner do curso de impressão 3D para iniciantes',
-      panorama: 'assets/images/iniciante-paisagem.png',
+      panorama: 'assets/images/iniciante-paisagem.webp',
     },
     {
       id: 'modelagem',
@@ -89,7 +90,7 @@ export class CoursePreviewSection {
         trimSides: true,
       },
       alt: 'Banner do curso de Personalizados',
-      panorama: 'assets/images/banner-modelagem-horizontal.png',
+      panorama: 'assets/images/banner-modelagem-horizontal.webp',
     },
   ];
   protected readonly selectedCourseId = signal<CourseId | null>(null);

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { siteAssets } from '../../../../core/config/assets.config';
+import { siteAssets, imageSources } from '../../../../core/config/assets.config';
 
 @Component({
   selector: 'app-about-section',
@@ -9,4 +9,5 @@ import { siteAssets } from '../../../../core/config/assets.config';
 })
 export class AboutSection {
   protected readonly assets = siteAssets;
+  protected readonly imageSources = imageSources;
 }

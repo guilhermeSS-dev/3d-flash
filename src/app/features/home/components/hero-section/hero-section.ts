@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { siteAssets } from '../../../../core/config/assets.config';
+import { siteAssets, imageSources } from '../../../../core/config/assets.config';
 import { PrimaryButton } from '../../../../shared/components/primary-button/primary-button';
 import { FloatingKeychains } from '../floating-keychains/floating-keychains';
 
@@ -12,4 +12,5 @@ import { FloatingKeychains } from '../floating-keychains/floating-keychains';
 })
 export class HeroSection {
   protected readonly assets = siteAssets;
+  protected readonly imageSources = imageSources;
 }

@@ -28,6 +28,8 @@
           >
             <img
               [src]="course.cardImage?.src ?? course.image"
+              [attr.srcset]="imageSources[course.cardImage?.src ?? course.image] || null"
+              sizes="(max-width: 47.99rem) 90vw, (max-width: 80rem) 44vw, 560px"
               [alt]="course.alt"
               [width]="course.cardImage?.width ?? 1254"
               [height]="course.cardImage?.height ?? 1254"

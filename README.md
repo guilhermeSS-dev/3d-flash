@@ -47,7 +47,7 @@ Os módulos são apresentados em lista, sem descrições fictícias nem acordeõ
 
 A chave histórica `links.hotmart` contém o checkout Kiwify do iniciante. Os dois botões de cada curso usam seu respectivo destino tanto no modal quanto na página separada. Os links de inscrição exigem HTTPS e abrem em nova aba com `noopener noreferrer`. Preserve IDs únicos nos módulos.
 
-O Hero usa `pessoa-hero-transparente.png`. Os cards usam `iniciante-retrato.jpg` e `personalizados.jpg`; os modais usam `iniciante-paisagem.png` e `banner-modelagem-horizontal.png`. A imagem do card e a do modal são independentes. Os cinco chaveiros ativos incluem e4KC Motorsport, conforme `assets.config.ts`. Os arquivos originais e seus hashes ficam registrados em `docs/assets-manifest.json`.
+O Hero usa `pessoa-hero-transparente.webp`. Os cards usam `iniciante-retrato.webp` e `personalizados.webp`; os modais usam `iniciante-paisagem.webp` e `banner-modelagem-horizontal.webp`. A imagem do card e a do modal são independentes. Os cinco chaveiros ativos incluem e4KC Motorsport, conforme `assets.config.ts`. Os arquivos originais e seus hashes ficam registrados em `docs/assets-manifest.json`.
 
 ## Animações e lançamento
 
@@ -82,4 +82,12 @@ Veja [docs/PRODUCAO.md](docs/PRODUCAO.md) para publicação e manutenção e [do
 
 Os testes usam Vitest/JSDOM e cenários geométricos, incluindo larguras de 320 a 2560 px. Eles não substituem uma revisão visual em Chrome/Safari ou em iPhone físico. Conferir gestos, primeira abertura dos banners, áudio, legibilidade, tecnologias assistivas e desempenho em rede móvel antes de uma nova campanha.
 
-Permanecem como melhorias a otimização das imagens grandes e o aviso de tamanho do SCSS dos modais. Os módulos, os links fornecidos e a pessoa do Hero já estão configurados; duração e descrição ausentes são intencionais.
+As imagens de entrega usam WebP e variantes responsivas; os originais permanecem preservados. Permanece o aviso de tamanho do SCSS dos modais. Os módulos, os links fornecidos e a pessoa do Hero já estão configurados; duração e descrição ausentes são intencionais.
+
+## Gerar imagens otimizadas
+
+Os assets originais em PNG/JPEG continuam em `public/assets/`. A aplicação usa cópias WebP e `srcset` para Hero, logo, capinhas e banners da landing. Os panoramas dos modais mantêm a resolução e a geometria originais; os chaveiros usam WebP sem perdas, com os mesmos pixels, transparência e dimensões. GIFs, sprites do jogo e ícone de menu não foram alterados.
+
+Para regenerar depois de atualizar os originais, execute `python scripts/optimize-site-images.py` com Pillow e suporte a WebP instalados. Python/Pillow são necessários apenas nessa geração, não para `npm ci`, build ou deploy. O script verifica dimensões, transparência e preservação dos originais; nos chaveiros, compara todos os pixels.
+
+O script gera `docs/optimized-images-manifest.json` (origem, parâmetros, dimensões e SHA-256) e `src/app/core/config/image-variants.generated.json` (`srcset`). Não editar esses arquivos manualmente. As referências principais ficam em `assets.config.ts`. Ao substituir um original inventariado, atualizar também seu registro em `docs/assets-manifest.json`. Executar `npm run release:check` antes de publicar; `verify:build` confere tanto originais quanto cópias WebP.

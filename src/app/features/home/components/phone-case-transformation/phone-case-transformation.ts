@@ -8,7 +8,7 @@ import {
   input,
   NgZone,
 } from '@angular/core';
-import { siteAssets } from '../../../../core/config/assets.config';
+import { siteAssets, imageSources } from '../../../../core/config/assets.config';
 import { AnimationSessionService } from '../../../../core/services/animation-session.service';
 import { setupPhoneCaseTransformation } from '../../animations/phone-case-transformation.animations';
 
@@ -21,6 +21,7 @@ import { setupPhoneCaseTransformation } from '../../animations/phone-case-transf
 export class PhoneCaseTransformation {
   readonly triggerElement = input.required<HTMLElement>();
   protected readonly assets = siteAssets;
+  protected readonly imageSources = imageSources;
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly session = inject(AnimationSessionService);
   private readonly zone = inject(NgZone);

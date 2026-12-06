@@ -18,7 +18,7 @@ URLs, banners e textos fornecidos já estão configurados. Os relatórios `ETAPA
 
 ## Melhorias e validação restante
 
-- Otimização das imagens grandes, preservando originais e integridade.
+- As imagens de entrega foram convertidas para WebP, com variantes responsivas. Originais e integridade permanecem preservados; avaliar em rede móvel.
 - Redução do tamanho do SCSS dos modais, atualmente com aviso de orçamento.
 - Comparação visual em diferentes telas e validação de gestos, teclado, movimento reduzido e tecnologias assistivas.
 - Medição de desempenho e áudio em dispositivos físicos.

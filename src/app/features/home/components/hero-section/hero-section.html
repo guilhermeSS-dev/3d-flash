@@ -3,6 +3,8 @@
     <img
       class="brand-logo"
       [src]="assets.logo"
+      [attr.srcset]="imageSources[assets.logo] || null"
+      sizes="240px"
       alt="3D Flash — Impressão 3D"
       width="2169"
       height="725"
@@ -28,7 +30,14 @@
     <div class="hero-scene" data-keychain-origin-surface>
       <div class="person-slot" data-person-slot aria-hidden="true">
         @if (assets.person.renderAllowed) {
-          <img [src]="assets.person.src" alt="" width="1254" height="1254" />
+          <img
+            [src]="assets.person.src"
+            [attr.srcset]="imageSources[assets.person.src] || null"
+            sizes="(max-width: 47.99rem) 92vw, (max-width: 80rem) 55vw, 704px"
+            alt=""
+            width="1254"
+            height="1254"
+          />
         }
       </div>
       <app-floating-keychains />

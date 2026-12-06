@@ -37,7 +37,9 @@
       <div class="launch-intro">
         <img
           class="launch-brand"
-          src="assets/images/logo.png"
+          [src]="brandLogo"
+          [attr.srcset]="imageSources[brandLogo]"
+          sizes="240px"
           alt="3D Flash — Impressão 3D"
           width="2169"
           height="725"
