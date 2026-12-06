@@ -7,6 +7,10 @@
   isolation: isolate;
 }
 
+#arquivos-stl {
+  --banner-accent: #7efa09;
+}
+
 .products-inner {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
@@ -59,12 +63,12 @@
   &[href]:hover,
   &[href]:focus-visible {
     transform: translateY(-0.2rem);
-    border-color: var(--color-orange);
+    border-color: var(--banner-accent, var(--color-orange));
     box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 38%);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-orange);
+    outline: 2px solid var(--banner-accent, var(--color-orange));
     outline-offset: 4px;
   }
 }
