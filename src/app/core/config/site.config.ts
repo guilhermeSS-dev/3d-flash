@@ -10,7 +10,7 @@ export const siteConfig = {
   links: {
     instagram: '',
     whatsapp: '',
-    hotmart: '',
+    hotmart: 'https://pay.kiwify.com.br/aqztUSJ',
     personalizedEnrollment: 'https://pay.kiwify.com.br/PmrcGlx',
     stlLibrary: 'https://makerworld.com/en/@gustavonatan?appSharePlatform=copy',
     productCatalog: 'https://collshp.com/3dflash.oficial?view=storefront',
