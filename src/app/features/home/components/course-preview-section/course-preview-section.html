@@ -101,9 +101,6 @@
           <section class="course-modules" aria-labelledby="course-modal-title">
             <div class="modules-header">
               <h2 id="course-modal-title">Módulos do curso</h2>
-              @if (selectedCourseId() !== 'iniciante') {
-                <p class="provisional-note">Conteúdo programático em atualização.</p>
-              }
             </div>
             <app-course-accordion [modules]="course.modules" />
           </section>

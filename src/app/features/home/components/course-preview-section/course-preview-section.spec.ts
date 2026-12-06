@@ -64,13 +64,11 @@ describe('Course banner modal', () => {
       const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
       expect(dialog.open).toBe(true);
       expect(dialog.querySelector('.course-modal-banner-image')?.getAttribute('src')).toBe(image);
-      expect(dialog.querySelectorAll('.module-heading')).toHaveLength(index === 0 ? 7 : 4);
-      if (index === 0) {
-        expect(dialog.querySelector('.course-duration')).toBeNull();
-        expect(dialog.querySelector('.course-introduction')).toBeNull();
-        expect(dialog.querySelector('.provisional-note')).toBeNull();
-        expect(dialog.querySelectorAll('.module-trigger')).toHaveLength(0);
-      }
+      expect(dialog.querySelectorAll('.module-heading')).toHaveLength(index === 0 ? 7 : 8);
+      expect(dialog.querySelector('.course-duration')).toBeNull();
+      expect(dialog.querySelector('.course-introduction')).toBeNull();
+      expect(dialog.querySelector('.provisional-note')).toBeNull();
+      expect(dialog.querySelectorAll('.module-trigger')).toHaveLength(0);
       const enrollments = dialog.querySelectorAll<HTMLAnchorElement | HTMLButtonElement>(
         '.enrollment-button',
       );
@@ -146,8 +144,8 @@ describe('Course banner modal', () => {
     await fixture.whenStable();
     const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
     const close = dialog.querySelector<HTMLButtonElement>('.course-modal-close')!;
-    const module = dialog.querySelector<HTMLButtonElement>('.module-trigger')!;
-    for (const control of [close, module]) {
+    const enrollment = dialog.querySelector<HTMLAnchorElement>('.enrollment-button')!;
+    for (const control of [close, enrollment]) {
       control.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }),
       );
@@ -155,9 +153,6 @@ describe('Course banner modal', () => {
       control.dispatchEvent(new Event('pointerdown', { bubbles: true }));
       expect(dialog.classList.contains('course-modal--keyboard')).toBe(false);
     }
-    module.click();
-    await fixture.whenStable();
-    expect(module.getAttribute('aria-expanded')).toBe('true');
   });
 
   function mockPendingImages() {

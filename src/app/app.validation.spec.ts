@@ -137,25 +137,21 @@ describe('Application acceptance structure', () => {
     }
   });
 
-  it('connects all four course disclosure states to their own labelled panels', async () => {
-    const harness = await RouterTestingHarness.create('/curso/modelagem');
-    const page = harness.routeNativeElement!;
-    const buttons = page.querySelectorAll<HTMLButtonElement>('.module-trigger');
-    expect(buttons).toHaveLength(4);
-    for (const button of buttons) {
-      const panel = page.querySelector<HTMLElement>('#' + button.getAttribute('aria-controls'))!;
-      expect(button.type).toBe('button');
-      expect(panel.getAttribute('aria-labelledby')).toBe(button.id);
-      expect(button.getAttribute('aria-expanded')).toBe('false');
-      expect(panel.hasAttribute('inert')).toBe(true);
-      button.click();
-      await harness.fixture.whenStable();
-      expect(button.getAttribute('aria-expanded')).toBe('true');
-      expect(panel.getAttribute('aria-hidden')).toBe('false');
-      expect(panel.hasAttribute('inert')).toBe(false);
-      button.click();
-      await harness.fixture.whenStable();
-      expect(panel.hasAttribute('inert')).toBe(true);
-    }
-  });
+  it.each([
+    ['/curso/iniciante', 7],
+    ['/curso/modelagem', 8],
+  ] as const)(
+    'presents the supplied modules without empty disclosures on %s',
+    async (url, count) => {
+      const harness = await RouterTestingHarness.create(url);
+      const page = harness.routeNativeElement!;
+      expect(page.querySelectorAll('.module-summary')).toHaveLength(count);
+      expect(page.querySelector('.module-trigger')).toBeNull();
+      expect(page.querySelector('.module-panel')).toBeNull();
+      expect(page.querySelector('.course-duration')).toBeNull();
+      expect(page.querySelector('.course-introduction')).toBeNull();
+      expect(page.querySelector('.provisional-note')).toBeNull();
+      expect(page.querySelectorAll('a.enrollment-button')).toHaveLength(2);
+    },
+  );
 });

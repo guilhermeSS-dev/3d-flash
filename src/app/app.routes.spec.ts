@@ -79,9 +79,10 @@ describe('Application routing', () => {
       'Modelagem 3D para impressão',
     );
     const titles = Array.from(
-      harness.routeNativeElement?.querySelectorAll('.module-trigger span:first-child') ?? [],
+      harness.routeNativeElement?.querySelectorAll('.module-summary') ?? [],
     ).map((node) => node.textContent);
-    expect(titles[0]).toContain('Fundamentos da modelagem 3D');
+    expect(titles).toHaveLength(8);
+    expect(titles[0]).toContain('Desbloqueie seu potencial');
   });
 
   it('uses the supplied Hero image and keeps the mismatched keychain unavailable', async () => {
