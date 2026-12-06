@@ -407,6 +407,21 @@
       "sha256_destination": "845351bc92656b75beead1866542a33dbe735e48cf29ea1910ab3a6ffba725b3",
       "bytes_verified_equal": true,
       "status": "user_supplied"
+    },
+    {
+      "prefix": 29,
+      "description": "Imagem horizontal do modal do curso Iniciante — fornecida em 06/12/2026",
+      "source": "Paisagem iniciante .PNG — enviado pelo usuário",
+      "destination": "public/assets/images/iniciante-paisagem.png",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "has_alpha_channel": false,
+      "bytes": 2075261,
+      "sha256_source": "2e54b2906f8610a539815ca5a265fa20e8a21827545bdcab3ce31f68afd98223",
+      "sha256_destination": "2e54b2906f8610a539815ca5a265fa20e8a21827545bdcab3ce31f68afd98223",
+      "bytes_verified_equal": true,
+      "status": "user_supplied"
     }
   ],
   "additional_user_assets": [

@@ -51,7 +51,7 @@ export class CoursePreviewSection {
       image: siteAssets.courses.beginner,
       cardImage: { src: siteAssets.courses.beginnerCard, width: 1199, height: 1312 },
       alt: 'Banner do curso de impressão 3D para iniciantes',
-      panorama: 'assets/images/banner-iniciante-horizontal.png',
+      panorama: 'assets/images/iniciante-paisagem.png',
     },
     {
       id: 'modelagem',
