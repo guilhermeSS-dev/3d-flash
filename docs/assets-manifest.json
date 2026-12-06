@@ -377,6 +377,21 @@
       "sha256_destination": "4e75128693ae9566316141f3f0918adf39726d44a83305f275b939ac77eead4a",
       "bytes_verified_equal": true,
       "status": "user_supplied"
+    },
+    {
+      "prefix": 27,
+      "description": "Banner atualizado de Arquivos STL — MakerWorld, fornecido em 06/12/2026",
+      "source": "Maker world.jpg — enviado pelo usuário",
+      "destination": "public/assets/images/maker-world.jpg",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "has_alpha_channel": false,
+      "bytes": 296500,
+      "sha256_source": "e5a905f05bb783d0a46c817311af4314511cd34afb2de5970052e831b70b245e",
+      "sha256_destination": "e5a905f05bb783d0a46c817311af4314511cd34afb2de5970052e831b70b245e",
+      "bytes_verified_equal": true,
+      "status": "user_supplied"
     }
   ],
   "additional_user_assets": [

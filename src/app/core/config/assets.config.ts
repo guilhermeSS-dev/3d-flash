@@ -8,7 +8,7 @@ export const siteAssets = {
     beginner: 'assets/images/iniciante.png',
     modeling: 'assets/images/modelagem.png',
   },
-  stlBanner: 'assets/images/arquivos-stl.png',
+  stlBanner: 'assets/images/maker-world.jpg',
   productsBanner: 'assets/images/shopee.jpg',
   phoneCase: {
     digital: 'assets/images/capinha-digital.png',

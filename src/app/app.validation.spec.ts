@@ -107,9 +107,7 @@ describe('Application acceptance structure', () => {
     const page = harness.routeNativeElement!;
     expect(page.querySelector('#produtos .section-label')?.textContent).toBe('INDICAÇÕES 3D FLASH');
     const section = page.querySelector('#arquivos-stl')!;
-    expect(section.querySelector('img')?.getAttribute('src')).toBe(
-      'assets/images/arquivos-stl.png',
-    );
+    expect(section.querySelector('img')?.getAttribute('src')).toBe('assets/images/maker-world.jpg');
     const link = section.querySelector('a')!;
     expect(link.getAttribute('href')).toBe(
       'https://makerworld.com/en/@gustavonatan?appSharePlatform=copy',
