@@ -85,14 +85,13 @@
 .course-card-image {
   display: block;
   inline-size: 100%;
-  aspect-ratio: 1;
   overflow: hidden;
   border-radius: 1.15rem 1.15rem 0 0;
   background: #080808;
   img {
     display: block;
     inline-size: 100%;
-    block-size: 100%;
+    block-size: auto;
     object-fit: contain;
     object-position: center;
   }
