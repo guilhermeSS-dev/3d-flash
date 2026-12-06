@@ -20,6 +20,8 @@ interface CourseCard {
   readonly id: CourseId;
   readonly label: string;
   readonly image: string;
+  /** Optional landing artwork; modal fallback and panorama remain independent. */
+  readonly cardImage?: { readonly src: string; readonly width: number; readonly height: number };
   readonly alt: string;
   readonly panorama: string;
 }
@@ -47,6 +49,7 @@ export class CoursePreviewSection {
       id: 'iniciante',
       label: 'o curso para iniciantes',
       image: siteAssets.courses.beginner,
+      cardImage: { src: siteAssets.courses.beginnerCard, width: 1199, height: 1312 },
       alt: 'Banner do curso de impressão 3D para iniciantes',
       panorama: 'assets/images/banner-iniciante-horizontal.png',
     },

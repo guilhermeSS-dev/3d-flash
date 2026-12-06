@@ -21,10 +21,10 @@
         >
           <span class="course-card-image">
             <img
-              [src]="course.image"
+              [src]="course.cardImage?.src ?? course.image"
               [alt]="course.alt"
-              width="1254"
-              height="1254"
+              [width]="course.cardImage?.width ?? 1254"
+              [height]="course.cardImage?.height ?? 1254"
               loading="lazy"
               decoding="async"
             />

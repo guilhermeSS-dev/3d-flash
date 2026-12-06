@@ -6,6 +6,7 @@ export const siteAssets = {
   qrStand: 'assets/images/plaquinha-qr.png',
   courses: {
     beginner: 'assets/images/iniciante.png',
+    beginnerCard: 'assets/images/iniciante-retrato.jpg',
     modeling: 'assets/images/modelagem.png',
   },
   stlBanner: 'assets/images/maker-world.jpg',

@@ -50,7 +50,11 @@ describe('Course banner modal', () => {
       await fixture.whenStable();
       const root = fixture.nativeElement as HTMLElement;
       expect(root.querySelector('.course-product')).toBeNull();
-      root.querySelectorAll<HTMLButtonElement>('.course-card')[index].click();
+      const card = root.querySelectorAll<HTMLButtonElement>('.course-card')[index];
+      expect(card.querySelector('img')?.getAttribute('src')).toBe(
+        index === 0 ? siteAssets.courses.beginnerCard : image,
+      );
+      card.click();
       await fixture.whenStable();
       const dialog = root.querySelector<HTMLDialogElement>('dialog')!;
       expect(dialog.open).toBe(true);

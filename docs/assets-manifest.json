@@ -392,6 +392,21 @@
       "sha256_destination": "e5a905f05bb783d0a46c817311af4314511cd34afb2de5970052e831b70b245e",
       "bytes_verified_equal": true,
       "status": "user_supplied"
+    },
+    {
+      "prefix": 28,
+      "description": "Curso Iniciante — retrato exclusivo do card da landing page",
+      "source": "Iniciante retrato.jpg — enviado pelo usuário",
+      "destination": "public/assets/images/iniciante-retrato.jpg",
+      "width": 1199,
+      "height": 1312,
+      "mode": "RGB",
+      "has_alpha_channel": false,
+      "bytes": 267322,
+      "sha256_source": "845351bc92656b75beead1866542a33dbe735e48cf29ea1910ab3a6ffba725b3",
+      "sha256_destination": "845351bc92656b75beead1866542a33dbe735e48cf29ea1910ab3a6ffba725b3",
+      "bytes_verified_equal": true,
+      "status": "user_supplied"
     }
   ],
   "additional_user_assets": [
