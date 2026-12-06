@@ -9,7 +9,7 @@ export const siteAssets = {
     modeling: 'assets/images/modelagem.png',
   },
   stlBanner: 'assets/images/arquivos-stl.png',
-  productsBanner: 'assets/images/produtos_banner.png',
+  productsBanner: 'assets/images/shopee.jpg',
   phoneCase: {
     digital: 'assets/images/capinha-digital.png',
     physical: 'assets/images/capinha-fisica.png',

@@ -362,6 +362,21 @@
       "sha256_destination": "04ebfb2da1237ca273a59fdb97c7eced87efe932b81cb520f0e7c7d1c1b3b42a",
       "bytes_verified_equal": true,
       "status": "user_supplied"
+    },
+    {
+      "prefix": 26,
+      "description": "Banner atualizado da Shopee — imagem fornecida em 06/12/2026",
+      "source": "Shopee.jpg — enviado pelo usuário",
+      "destination": "public/assets/images/shopee.jpg",
+      "width": 1199,
+      "height": 1312,
+      "mode": "RGB",
+      "has_alpha_channel": false,
+      "bytes": 273040,
+      "sha256_source": "4e75128693ae9566316141f3f0918adf39726d44a83305f275b939ac77eead4a",
+      "sha256_destination": "4e75128693ae9566316141f3f0918adf39726d44a83305f275b939ac77eead4a",
+      "bytes_verified_equal": true,
+      "status": "user_supplied"
     }
   ],
   "additional_user_assets": [

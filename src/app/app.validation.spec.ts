@@ -74,9 +74,7 @@ describe('Application acceptance structure', () => {
   it('renders the Shopee products banner as a safe storefront link without a pending notice', async () => {
     const harness = await RouterTestingHarness.create('/');
     const products = harness.routeNativeElement?.querySelector('#produtos');
-    expect(products?.querySelector('img')?.getAttribute('src')).toBe(
-      'assets/images/produtos_banner.png',
-    );
+    expect(products?.querySelector('img')?.getAttribute('src')).toBe('assets/images/shopee.jpg');
     const link = products?.querySelector<HTMLAnchorElement>('a.products-banner');
     expect(link?.getAttribute('href')).toBe('https://collshp.com/3dflash.oficial?view=storefront');
     expect(link?.target).toBe('_blank');
