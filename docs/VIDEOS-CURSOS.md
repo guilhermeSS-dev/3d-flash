@@ -11,7 +11,7 @@ As URLs ficam em `src/app/core/config/assets.config.ts`; o identificador interno
 
 - A imagem mantém a animação de abertura de 750 ms. O carregamento do vídeo selecionado começa durante a abertura (`preload="auto"`); o player só recebe `play()` quando a animação termina. Movimento reduzido dispensa a animação e inicia o player diretamente.
 - O poster permanece visível até o evento `playing`, com transição discreta para o vídeo. O vídeo é absoluto dentro do banner, preservando a geometria da animação e a altura estável com `svh`.
-- A reprodução começa sem som e com `playsinline`, permitindo autoplay no Safari/iPhone. Os controles nativos permitem ativar áudio, pausar, buscar e ampliar. Não há um botão de play adicional necessário para o fluxo normal.
+- A reprodução tenta começar com som após a animação, aproveitando a ativação do clique de abertura quando o navegador permitir. Se receber `NotAllowedError`, tenta novamente sem som. `playsinline` mantém a reprodução dentro do modal no Safari/iPhone. Os controles nativos permitem ativar áudio, pausar, buscar e ampliar. Não há um botão de play adicional necessário para o fluxo normal.
 - Navegadores/WebViews ou modos de economia podem bloquear autoplay mesmo assim. Nesse caso, o player mantém poster e controles nativos para interação. Falha de rede mantém o banner e exibe um aviso.
 - Fechar por X, Escape, gesto ou histórico, e destruir o componente, pausa o vídeo, remove seu `src` e chama `load()` para liberar o decoder e interromper requisições pendentes. Promessas de reprodução de um modal antigo não afetam outro modal.
 - O gesto de fechamento não intercepta os controles nativos do vídeo.

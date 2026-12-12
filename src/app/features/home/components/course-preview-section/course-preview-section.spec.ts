@@ -166,7 +166,7 @@ describe('Course banner modal', () => {
     [0, siteAssets.courses.beginnerVideo],
     [1, siteAssets.courses.modelingVideo],
   ] as const)(
-    'autoplays the selected course video %s inline and muted after opening',
+    'autoplays the selected course video %s inline with sound after opening',
     async (index, url) => {
       const fixture = TestBed.createComponent(CoursePreviewSection);
       await fixture.whenStable();
@@ -179,7 +179,7 @@ describe('Course banner modal', () => {
       expect(video.getAttribute('src')).toBe(url);
       expect(video.preload).toBe('auto');
       expect(video.hasAttribute('playsinline')).toBe(true);
-      expect(video.muted).toBe(true);
+      expect(video.muted).toBe(false);
       expect(video.controls).toBe(true);
       expect(video.play).toHaveBeenCalledOnce();
       expect(video.classList.contains('course-modal-banner-video--visible')).toBe(false);
@@ -196,8 +196,31 @@ describe('Course banner modal', () => {
     },
   );
 
+  it('retries muted when the browser denies autoplay with sound', async () => {
+    const mutedStates: boolean[] = [];
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      mutedStates.push(this.muted);
+      return this.muted
+        ? Promise.resolve()
+        : Promise.reject(new DOMException('Blocked', 'NotAllowedError'));
+    });
+    const fixture = TestBed.createComponent(CoursePreviewSection);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.course-card')!.click();
+    await fixture.whenStable();
+    expect(mutedStates).toEqual([false, true]);
+    const video = root.querySelector<HTMLVideoElement>('video')!;
+    expect(video.muted).toBe(true);
+    video.dispatchEvent(new Event('playing'));
+    await fixture.whenStable();
+    expect(video.classList.contains('course-modal-banner-video--visible')).toBe(true);
+  });
+
   it('keeps the native poster and controls usable when autoplay is blocked', async () => {
-    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(
+    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValue(
       new DOMException('Blocked', 'NotAllowedError'),
     );
     const fixture = TestBed.createComponent(CoursePreviewSection);
@@ -244,7 +267,7 @@ describe('Course banner modal', () => {
     await fixture.whenStable();
     cards[1].click();
     await fixture.whenStable();
-    reject(new Error('Old request cancelled'));
+    reject(new DOMException('Old request blocked', 'NotAllowedError'));
     await fixture.whenStable();
     const video = root.querySelector<HTMLVideoElement>('video')!;
     expect(video.getAttribute('src')).toBe(siteAssets.courses.modelingVideo);

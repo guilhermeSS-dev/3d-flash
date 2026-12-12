@@ -213,7 +213,7 @@
 .course-modal-close {
   position: absolute;
   z-index: 1;
-  inset-block-start: 1rem;
+  inset-block-start: 4.5rem;
   inset-inline-end: 1rem;
   display: grid;
   place-items: center;
@@ -315,7 +315,7 @@
     aspect-ratio: 1672 / 941;
   }
   .course-modal-close {
-    inset-block-start: max(0.75rem, env(safe-area-inset-top));
+    inset-block-start: calc(4rem + env(safe-area-inset-top));
     inset-inline-end: max(0.75rem, env(safe-area-inset-right));
   }
   .course-modal-content {

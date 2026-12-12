@@ -331,7 +331,7 @@ export class CoursePreviewSection {
     }
   }
 
-  private playCourseVideo(): void {
+  private async playCourseVideo(): Promise<void> {
     const video = this.activeVideo;
     if (
       !video ||
@@ -342,25 +342,30 @@ export class CoursePreviewSection {
     )
       return;
     this.videoPlaybackAllowed = true;
-    // Muted inline playback is allowed after the animation on iPhone as well.
-    // Native controls let visitors enable audio, pause and seek without a custom play CTA.
-    video.muted = true;
+    const isCurrent = () =>
+      this.activeVideo === video &&
+      this.videoPlaybackAllowed &&
+      !this.destroyRef.destroyed &&
+      !this.videoUnavailable();
+    // The opening click may still authorize sound after the short animation.
+    // Browsers that deny audible autoplay get a muted retry on the same player.
+    video.muted = false;
     try {
-      void video.play().catch(() => {
-        if (
-          this.activeVideo === video &&
-          this.videoPlaybackAllowed &&
-          !this.destroyRef.destroyed &&
-          !this.videoUnavailable()
-        ) {
-          // Some WebViews/low-power modes still require interaction. Keep the
-          // native poster and controls usable instead of leaving a hidden player.
-          this.videoVisible.set(true);
+      await video.play();
+    } catch (error: unknown) {
+      if (!isCurrent()) return;
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        video.muted = true;
+        try {
+          await video.play();
+          return;
+        } catch {
+          if (!isCurrent()) return;
         }
-      });
-    } catch {
-      if (this.activeVideo === video && this.videoPlaybackAllowed && !this.videoUnavailable())
-        this.videoVisible.set(true);
+      }
+      // Low-power modes/WebViews may also block muted autoplay. Keep the
+      // native poster and controls usable for a manual start.
+      this.videoVisible.set(true);
     }
   }
 
