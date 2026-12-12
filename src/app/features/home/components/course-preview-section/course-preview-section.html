@@ -77,6 +77,28 @@
             fetchpriority="high"
             decoding="async"
           />
+          <video
+            #modalVideo
+            class="course-modal-banner-video"
+            [class.course-modal-banner-video--visible]="videoVisible()"
+            [src]="selectedCourseVideo()"
+            [poster]="panoramaSource() || selectedCourseImage()"
+            [attr.aria-label]="'Apresentação: ' + course.presentation.name"
+            [attr.aria-hidden]="videoVisible() ? null : true"
+            [attr.inert]="videoVisible() ? null : ''"
+            [attr.tabindex]="videoVisible() ? 0 : -1"
+            width="1920"
+            height="1080"
+            playsinline
+            muted
+            controls
+            preload="auto"
+            (playing)="onCourseVideoPlaying($event)"
+            (error)="onCourseVideoError($event)"
+          ></video>
+          @if (videoUnavailable()) {
+            <p class="course-video-error" role="status">O vídeo não pôde ser carregado.</p>
+          }
         </div>
         <button
           class="course-modal-close"

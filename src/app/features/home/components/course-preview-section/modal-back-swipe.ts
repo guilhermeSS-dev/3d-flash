@@ -21,7 +21,7 @@ export function handleModalBackSwipe(dialog: HTMLDialogElement, close: () => voi
       if (!Number.isFinite(touch.clientX) || !Number.isFinite(touch.clientY)) return;
       const edge = dialog.getBoundingClientRect().left;
       if (touch.clientX < edge || touch.clientX - edge > 28) return;
-      if ((event.target as Element | null)?.closest('button,a,input,textarea,select')) return;
+      if ((event.target as Element | null)?.closest('button,a,input,textarea,select,video')) return;
       start = { id: touch.identifier, x: touch.clientX, y: touch.clientY };
       last = { x: touch.clientX, y: touch.clientY };
       // Waiting for touchmove lets Safari claim the navigation gesture first.

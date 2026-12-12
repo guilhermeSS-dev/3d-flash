@@ -28,6 +28,8 @@ O identificador técnico `modelagem` permanece na rota e no JSON para preservar 
 
 Os dois cards da landing abrem modais com banners horizontais próprios. X, Escape, clique no fundo do modal e arraste da borda esquerda fecham o modal. A navegação pelo histórico é integrada ao modal e preserva a posição da landing. O fundo e as entradas de scroll ficam bloqueados durante as transições. O menu tem seis âncoras; as páginas separadas dos cursos não exibem esse menu.
 
+Ao terminar a abertura do modal, o vídeo correspondente inicia automaticamente, sem som, com controles nativos para áudio/pausa. A imagem permanece durante a preparação do primeiro quadro; fechar o modal interrompe o vídeo e a requisição. Os arquivos têm orientação horizontal corrigida por metadados, sem recompressão. Detalhes em [docs/VIDEOS-CURSOS.md](docs/VIDEOS-CURSOS.md).
+
 Os módulos são apresentados em lista, sem descrições fictícias nem acordeões vazios. O componente ainda aceita módulos com descrição e, nesse caso, oferece expansão acessível. Duração e introdução vazias não aparecem.
 
 ## Configurações e conteúdo
