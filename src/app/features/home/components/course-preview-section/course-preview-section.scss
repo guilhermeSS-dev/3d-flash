@@ -182,7 +182,7 @@
     object-position: center;
   }
 }
-.course-modal-banner-video {
+[data-course-video-host] video {
   position: absolute;
   z-index: 1;
   inset: 0;
@@ -194,7 +194,7 @@
   pointer-events: none;
   transition: opacity 160ms ease;
 
-  &--visible {
+  &.course-modal-banner-video--visible {
     opacity: 1;
     pointer-events: auto;
   }
@@ -213,8 +213,8 @@
 .course-modal-close {
   position: absolute;
   z-index: 1;
-  inset-block-start: 4.5rem;
-  inset-inline-end: 1rem;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
   display: grid;
   place-items: center;
   inline-size: 2.75rem;
@@ -315,8 +315,8 @@
     aspect-ratio: 1672 / 941;
   }
   .course-modal-close {
-    inset-block-start: calc(4rem + env(safe-area-inset-top));
-    inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+    inset-block-start: max(0.75rem, env(safe-area-inset-top));
+    inset-inline-start: max(0.75rem, env(safe-area-inset-left));
   }
   .course-modal-content {
     padding-block-start: 1.5rem;
@@ -325,7 +325,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .course-card,
-  .course-modal-banner-video,
+  [data-course-video-host] video,
   .course-card-action svg {
     animation: none;
     transition: none;

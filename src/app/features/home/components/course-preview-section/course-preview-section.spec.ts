@@ -196,6 +196,29 @@ describe('Course banner modal', () => {
     },
   );
 
+  it('transfers the prepared player on opening without replacing its source', async () => {
+    const fixture = TestBed.createComponent(CoursePreviewSection);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const create = vi.spyOn(document, 'createElement');
+    const card = root.querySelector<HTMLButtonElement>('.course-card')!;
+    card.dispatchEvent(new Event('pointerenter'));
+    const prepared = create.mock.results.find((result) => result.value instanceof HTMLVideoElement)
+      ?.value as HTMLVideoElement;
+    expect(prepared).toBeDefined();
+    expect(prepared.preload).toBe('auto');
+    const src = vi.spyOn(prepared, 'setAttribute');
+    card.click();
+    await fixture.whenStable();
+    expect(root.querySelector('video')).toBe(prepared);
+    expect(src.mock.calls.some(([name]) => name === 'src')).toBe(false);
+    const scope = root
+      .querySelector('section')!
+      .getAttributeNames()
+      .find((name) => name.startsWith('_ngcontent-'))!;
+    expect(prepared.hasAttribute(scope)).toBe(true);
+  });
+
   it('retries muted when the browser denies autoplay with sound', async () => {
     const mutedStates: boolean[] = [];
     vi.mocked(HTMLMediaElement.prototype.play).mockImplementation(function (
