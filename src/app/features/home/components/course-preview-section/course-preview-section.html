@@ -77,6 +77,10 @@
             fetchpriority="high"
             decoding="async"
           />
+          <div #modalVideoHost data-course-video-host></div>
+          @if (videoUnavailable()) {
+            <p class="course-video-error" role="status">O vídeo não pôde ser carregado.</p>
+          }
         </div>
         <button
           class="course-modal-close"

@@ -10,6 +10,9 @@ describe('Course banner modal', () => {
   beforeEach(() => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
     showDescriptor = Object.getOwnPropertyDescriptor(prototype, 'showModal');
     closeDescriptor = Object.getOwnPropertyDescriptor(prototype, 'close');
     // JSDOM has no native modal implementation. Exercise the Angular interactions
@@ -157,6 +160,143 @@ describe('Course banner modal', () => {
       control.dispatchEvent(new Event('pointerdown', { bubbles: true }));
       expect(dialog.classList.contains('course-modal--keyboard')).toBe(false);
     }
+  });
+
+  it.each([
+    [0, siteAssets.courses.beginnerVideo],
+    [1, siteAssets.courses.modelingVideo],
+  ] as const)(
+    'autoplays the selected course video %s inline with sound after opening',
+    async (index, url) => {
+      const fixture = TestBed.createComponent(CoursePreviewSection);
+      await fixture.whenStable();
+      const root = fixture.nativeElement as HTMLElement;
+      expect(root.querySelector('video')).toBeNull();
+      root.querySelectorAll<HTMLButtonElement>('.course-card')[index].click();
+      await fixture.whenStable();
+      const video = root.querySelector<HTMLVideoElement>('video')!;
+      expect(root.querySelectorAll('video')).toHaveLength(1);
+      expect(video.getAttribute('src')).toBe(url);
+      expect(video.preload).toBe('auto');
+      expect(video.hasAttribute('playsinline')).toBe(true);
+      expect(video.muted).toBe(false);
+      expect(video.controls).toBe(true);
+      expect(video.play).toHaveBeenCalledOnce();
+      expect(video.classList.contains('course-modal-banner-video--visible')).toBe(false);
+      video.dispatchEvent(new Event('playing'));
+      await fixture.whenStable();
+      expect(video.classList.contains('course-modal-banner-video--visible')).toBe(true);
+      expect(video.hasAttribute('inert')).toBe(false);
+      root.querySelector<HTMLButtonElement>('.course-modal-close')!.click();
+      await fixture.whenStable();
+      expect(video.pause).toHaveBeenCalledOnce();
+      expect(video.getAttribute('src')).toBeNull();
+      expect(video.load).toHaveBeenCalledOnce();
+      expect(root.querySelector('video')).toBeNull();
+    },
+  );
+
+  it('transfers the prepared player on opening without replacing its source', async () => {
+    const fixture = TestBed.createComponent(CoursePreviewSection);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const create = vi.spyOn(document, 'createElement');
+    const card = root.querySelector<HTMLButtonElement>('.course-card')!;
+    card.dispatchEvent(new Event('pointerenter'));
+    const prepared = create.mock.results.find((result) => result.value instanceof HTMLVideoElement)
+      ?.value as HTMLVideoElement;
+    expect(prepared).toBeDefined();
+    expect(prepared.preload).toBe('auto');
+    const src = vi.spyOn(prepared, 'setAttribute');
+    card.click();
+    await fixture.whenStable();
+    expect(root.querySelector('video')).toBe(prepared);
+    expect(src.mock.calls.some(([name]) => name === 'src')).toBe(false);
+    const scope = root
+      .querySelector('section')!
+      .getAttributeNames()
+      .find((name) => name.startsWith('_ngcontent-'))!;
+    expect(prepared.hasAttribute(scope)).toBe(true);
+  });
+
+  it('retries muted when the browser denies autoplay with sound', async () => {
+    const mutedStates: boolean[] = [];
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      mutedStates.push(this.muted);
+      return this.muted
+        ? Promise.resolve()
+        : Promise.reject(new DOMException('Blocked', 'NotAllowedError'));
+    });
+    const fixture = TestBed.createComponent(CoursePreviewSection);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.course-card')!.click();
+    await fixture.whenStable();
+    expect(mutedStates).toEqual([false, true]);
+    const video = root.querySelector<HTMLVideoElement>('video')!;
+    expect(video.muted).toBe(true);
+    video.dispatchEvent(new Event('playing'));
+    await fixture.whenStable();
+    expect(video.classList.contains('course-modal-banner-video--visible')).toBe(true);
+  });
+
+  it('keeps the native poster and controls usable when autoplay is blocked', async () => {
+    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValue(
+      new DOMException('Blocked', 'NotAllowedError'),
+    );
+    const fixture = TestBed.createComponent(CoursePreviewSection);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.course-card')!.click();
+    await fixture.whenStable();
+    const video = root.querySelector<HTMLVideoElement>('video')!;
+    expect(video.controls).toBe(true);
+    expect(video.getAttribute('poster')).toContain('iniciante-paisagem.webp');
+    expect(video.classList.contains('course-modal-banner-video--visible')).toBe(true);
+    expect(video.hasAttribute('inert')).toBe(false);
+  });
+
+  it('preserves the banner and reports a media error without an empty player', async () => {
+    const fixture = TestBed.createComponent(CoursePreviewSection);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.course-card')!.click();
+    await fixture.whenStable();
+    const video = root.querySelector<HTMLVideoElement>('video')!;
+    video.dispatchEvent(new Event('error'));
+    await fixture.whenStable();
+    expect(root.querySelector('.course-modal-banner-image')).not.toBeNull();
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('não pôde ser carregado');
+    expect(video.classList.contains('course-modal-banner-video--visible')).toBe(false);
+  });
+
+  it('ignores a rejected play request from a previously closed modal', async () => {
+    let reject!: (error: Error) => void;
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(
+      () =>
+        new Promise<void>((_, fail) => {
+          reject = fail;
+        }),
+    );
+    const fixture = TestBed.createComponent(CoursePreviewSection);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    const cards = root.querySelectorAll<HTMLButtonElement>('.course-card');
+    cards[0].click();
+    await fixture.whenStable();
+    root.querySelector<HTMLButtonElement>('.course-modal-close')!.click();
+    await fixture.whenStable();
+    cards[1].click();
+    await fixture.whenStable();
+    reject(new DOMException('Old request blocked', 'NotAllowedError'));
+    await fixture.whenStable();
+    const video = root.querySelector<HTMLVideoElement>('video')!;
+    expect(video.getAttribute('src')).toBe(siteAssets.courses.modelingVideo);
+    expect(video.classList.contains('course-modal-banner-video--visible')).toBe(false);
+    fixture.destroy();
+    expect(video.getAttribute('src')).toBeNull();
   });
 
   function mockPendingImages() {
@@ -317,9 +457,14 @@ describe('Course banner modal', () => {
     expect(gesture.defaultPrevented).toBe(false);
   });
 
-  it.each(['resolve', 'reject'])(
-    'locks scroll through opening/closing animations and restores it on %s',
-    async (outcome) => {
+  it.each([
+    ['resolve', false],
+    ['reject', false],
+    ['resolve', true],
+    ['reject', true],
+  ] as const)(
+    'preserves opening/closing on animation %s with media ready early: %s',
+    async (outcome, mediaReady) => {
       vi.mocked(window.matchMedia).mockImplementation(() => ({ matches: false }) as MediaQueryList);
       let complete!: () => void;
       let fail!: (error: Error) => void;
@@ -351,6 +496,17 @@ describe('Course banner modal', () => {
         await fixture.whenStable();
         const root = fixture.nativeElement as HTMLElement;
         root.querySelector<HTMLButtonElement>('.course-card')!.click();
+        // The first play must run synchronously inside the opening click.
+        expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+        const video = root.querySelector<HTMLVideoElement>('video')!;
+        expect(video.muted).toBe(false);
+        if (mediaReady) {
+          video.currentTime = 0.2;
+          video.dispatchEvent(new Event('playing'));
+          expect(video.pause).toHaveBeenCalledOnce();
+          expect(video.currentTime).toBe(0);
+          expect(video.classList.contains('course-modal-banner-video--visible')).toBe(false);
+        }
         expect(touch('touchmove', 1).defaultPrevented).toBe(true);
         expect(document.body.style.position).toBe('fixed');
         expect(root.querySelector<HTMLElement>('.course-modal-scroll')?.style.overflow).toBe(
@@ -361,6 +517,10 @@ describe('Course banner modal', () => {
         expect(touch('touchmove', 1).defaultPrevented).toBe(false);
         expect(document.body.style.position).toBe('fixed');
         expect(root.querySelector<HTMLElement>('.course-modal-scroll')?.style.overflow).toBe('');
+        expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(mediaReady ? 2 : 1);
+        expect(video.muted).toBe(false);
+        video.dispatchEvent(new Event('playing'));
+        expect(video.classList.contains('course-modal-banner-video--visible')).toBe(true);
         pending = new Promise<void>((resolve, reject) => {
           complete = resolve;
           fail = reject;

@@ -43,11 +43,15 @@ describe('Modal edge swipe', () => {
   it('keeps controls usable and cancels interrupted or multi-touch gestures', () => {
     const dialog = document.createElement('dialog');
     const button = document.createElement('button');
-    dialog.append(button);
+    const video = document.createElement('video');
+    video.controls = true;
+    dialog.append(button, video);
     const close = vi.fn();
     const release = handleModalBackSwipe(dialog, close);
-    expect(touch(button, 'touchstart', 8).defaultPrevented).toBe(false);
-    touch(button, 'touchend', 140);
+    for (const control of [button, video]) {
+      expect(touch(control, 'touchstart', 8).defaultPrevented).toBe(false);
+      touch(control, 'touchend', 140);
+    }
     touch(dialog, 'touchstart', 8);
     touch(dialog, 'touchmove', 120, 100, 2);
     touch(dialog, 'touchend', 140);

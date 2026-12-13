@@ -1,6 +1,7 @@
 import { handleModalBackSwipe } from './modal-back-swipe';
 import { ModalHistory } from './modal-history';
 import { lockModalBackground, lockModalTransition } from './modal-scroll-lock';
+import { CourseVideoPreloader } from './course-video-preloader';
 import { PanoramaPreloader } from './panorama-preloader';
 import { guardModalPinch } from './modal-pinch-guard';
 import {
@@ -10,6 +11,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Renderer2,
   computed,
   inject,
   signal,
@@ -36,6 +38,7 @@ interface CourseCard {
   };
   readonly alt: string;
   readonly panorama: string;
+  readonly video: string;
 }
 
 @Component({
@@ -49,7 +52,13 @@ export class CoursePreviewSection {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly renderer = inject(Renderer2);
   private readonly panoramaPreloader = new PanoramaPreloader();
+  private readonly videoPreloader = new CourseVideoPreloader(
+    this.host.nativeElement.ownerDocument,
+    () => this.renderer.createElement('video') as HTMLVideoElement,
+  );
+  private removeVideoListeners: () => void = () => {};
   private readonly modalHistory = new ModalHistory(
     this.host.nativeElement.ownerDocument.defaultView!,
     (courseId) => this.navigateModalHistory(courseId),
@@ -62,6 +71,13 @@ export class CoursePreviewSection {
   private releaseTransitionScroll: () => void = () => {};
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('courseDialog');
   private readonly modalBanner = viewChild<ElementRef<HTMLImageElement>>('modalBannerImage');
+  private readonly modalVideoHost = viewChild<ElementRef<HTMLElement>>('modalVideoHost');
+  private activeVideo: HTMLVideoElement | undefined;
+  private videoPlaybackAllowed = false;
+  private videoPausedForOpening = false;
+  private videoControlsPending = false;
+  private videoPlayRequest = 0;
+  protected readonly videoUnavailable = signal(false);
   private originImage: HTMLImageElement | null = null;
   private isTransitioning = false;
   private readonly transitionDuration = 750;
@@ -78,6 +94,7 @@ export class CoursePreviewSection {
       cardImage: { src: siteAssets.courses.beginnerCard, width: 1199, height: 1312 },
       alt: 'Banner do curso de impressão 3D para iniciantes',
       panorama: 'assets/images/iniciante-paisagem.webp',
+      video: siteAssets.courses.beginnerVideo,
     },
     {
       id: 'modelagem',
@@ -91,6 +108,7 @@ export class CoursePreviewSection {
       },
       alt: 'Banner do curso de Personalizados',
       panorama: 'assets/images/banner-modelagem-horizontal.webp',
+      video: siteAssets.courses.modelingVideo,
     },
   ];
   protected readonly selectedCourseId = signal<CourseId | null>(null);
@@ -113,12 +131,14 @@ export class CoursePreviewSection {
 
   constructor() {
     this.destroyRef.onDestroy(() => {
+      this.stopCourseVideo();
       this.stopBackSwipe();
       this.modalHistory.dispose();
       this.releaseTransitionScroll();
       this.releaseBackgroundScroll();
       this.stopPinchGuard();
       this.panoramaPreloader.dispose();
+      this.videoPreloader.dispose();
     });
     afterNextRender(() => {
       if (typeof IntersectionObserver === 'undefined') return;
@@ -126,7 +146,10 @@ export class CoursePreviewSection {
         (entries) => {
           if (!entries.some((entry) => entry.isIntersecting)) return;
           observer.disconnect();
-          for (const course of this.courses) void this.panoramaPreloader.prepare(course.panorama);
+          for (const course of this.courses) {
+            void this.panoramaPreloader.prepare(course.panorama);
+            if (this.selectedCourseId() !== course.id) this.videoPreloader.prepare(course.video);
+          }
         },
         { rootMargin: '600px 0px' },
       );
@@ -137,7 +160,10 @@ export class CoursePreviewSection {
 
   protected preloadCourse(courseId: CourseId): void {
     const course = this.courses.find((item) => item.id === courseId);
-    if (course) void this.panoramaPreloader.prepare(course.panorama);
+    if (course) {
+      void this.panoramaPreloader.prepare(course.panorama);
+      if (this.selectedCourseId() !== courseId) this.videoPreloader.prepare(course.video, true);
+    }
   }
 
   protected async openCourse(courseId: CourseId, event: MouseEvent): Promise<void> {
@@ -145,6 +171,8 @@ export class CoursePreviewSection {
     const course = this.courses.find((item) => item.id === courseId);
     if (!course) return;
     this.isTransitioning = true;
+    this.stopCourseVideo();
+    this.videoUnavailable.set(false);
     this.releaseBackgroundScroll();
     this.releaseBackgroundScroll = lockModalBackground(this.host.nativeElement.ownerDocument);
     const trigger = event.currentTarget;
@@ -169,7 +197,31 @@ export class CoursePreviewSection {
 
     const dialog = this.dialog()?.nativeElement;
     const destination = this.modalBanner()?.nativeElement;
+    const videoHost = this.modalVideoHost()?.nativeElement;
+    if (videoHost) {
+      const video = this.videoPreloader.take(course.video);
+      this.activeVideo = video;
+      video.className = 'course-modal-banner-video';
+      video.poster = this.panoramaSource() || course.image;
+      video.setAttribute(
+        'aria-label',
+        'Apresentação: ' + courseCatalog[courseId].presentation.name,
+      );
+      video.setAttribute('aria-hidden', 'true');
+      video.setAttribute('inert', '');
+      video.tabIndex = -1;
+      const onPlaying = (event: Event) => this.onCourseVideoPlaying(event);
+      const onError = (event: Event) => this.onCourseVideoError(event);
+      video.addEventListener('playing', onPlaying);
+      video.addEventListener('error', onError);
+      this.removeVideoListeners = () => {
+        video.removeEventListener('playing', onPlaying);
+        video.removeEventListener('error', onError);
+      };
+      videoHost.append(video);
+    }
     if (!dialog || !destination) {
+      this.stopCourseVideo();
       this.finishTransition();
       this.originImage = null;
       this.selectedCourseId.set(null);
@@ -190,6 +242,9 @@ export class CoursePreviewSection {
     this.modalHistory.open(courseId);
     dialog.focus({ preventScroll: true });
     this.changeDetector.detectChanges();
+    // Request audible playback in the click's synchronous call stack, before
+    // waiting for animations or media data. This preserves user activation.
+    void this.playCourseVideo(true);
     const destinationRect = this.getRenderedImageRect(destination);
     if (
       !source ||
@@ -200,6 +255,7 @@ export class CoursePreviewSection {
     ) {
       this.releaseTransitionScroll();
       this.finishTransition();
+      this.finishCourseVideoOpening();
       return;
     }
 
@@ -229,12 +285,15 @@ export class CoursePreviewSection {
       destination.style.opacity = '';
       this.releaseTransitionScroll();
       this.finishTransition();
+      this.finishCourseVideoOpening();
     }
   }
 
   protected async closeCourse(): Promise<void> {
     if (this.isTransitioning || !this.selectedCourseId()) return;
     this.isTransitioning = true;
+    this.stopCourseVideo();
+    this.changeDetector.detectChanges();
     this.stopBackSwipe();
     this.releaseTransitionScroll();
     this.releaseTransitionScroll = lockModalTransition(this.host.nativeElement.ownerDocument);
@@ -309,6 +368,111 @@ export class CoursePreviewSection {
       this.modalHistory.close();
       this.finishTransition();
     }
+  }
+
+  private async playCourseVideo(fromOpeningClick = false): Promise<void> {
+    const video = this.activeVideo;
+    if (
+      !video ||
+      this.destroyRef.destroyed ||
+      (this.isTransitioning && !fromOpeningClick) ||
+      !this.selectedCourseId() ||
+      this.videoUnavailable()
+    )
+      return;
+    this.videoPlaybackAllowed = true;
+    const request = ++this.videoPlayRequest;
+    const isCurrent = () =>
+      this.activeVideo === video &&
+      request === this.videoPlayRequest &&
+      this.videoPlaybackAllowed &&
+      !this.destroyRef.destroyed &&
+      !this.videoUnavailable();
+    // A resume keeps the mute state selected by the policy fallback or visitor.
+    if (fromOpeningClick) video.muted = false;
+    try {
+      await video.play();
+    } catch (error: unknown) {
+      if (!isCurrent()) return;
+      if (
+        error instanceof DOMException &&
+        error.name === 'AbortError' &&
+        this.videoPausedForOpening
+      )
+        return;
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        video.muted = true;
+        try {
+          await video.play();
+          return;
+        } catch {
+          if (!isCurrent()) return;
+        }
+      }
+      // Low-power modes/WebViews may also block muted autoplay. Keep the
+      // native poster and controls usable for a manual start.
+      this.showCourseVideo();
+    }
+  }
+
+  private showCourseVideo(): void {
+    const video = this.activeVideo;
+    if (!video) return;
+    if (this.isTransitioning) {
+      this.videoControlsPending = true;
+      return;
+    }
+    video.classList.add('course-modal-banner-video--visible');
+    video.removeAttribute('aria-hidden');
+    video.removeAttribute('inert');
+    video.tabIndex = 0;
+  }
+
+  private finishCourseVideoOpening(): void {
+    if (this.videoPausedForOpening) {
+      this.videoPausedForOpening = false;
+      void this.playCourseVideo();
+    } else if (this.videoControlsPending) {
+      this.videoControlsPending = false;
+      this.showCourseVideo();
+    }
+    // A cold play request remains pending until data arrives; do not replace it.
+  }
+
+  protected onCourseVideoPlaying(event: Event): void {
+    const video = this.activeVideo;
+    if (event.currentTarget !== video || !video || !this.videoPlaybackAllowed) return;
+    if (this.isTransitioning) {
+      this.videoPausedForOpening = true;
+      video.pause();
+      video.currentTime = 0;
+      return;
+    }
+    this.videoUnavailable.set(false);
+    this.showCourseVideo();
+  }
+
+  protected onCourseVideoError(event: Event): void {
+    if (event.currentTarget !== this.activeVideo || !this.selectedCourseId()) return;
+    this.videoUnavailable.set(true);
+    this.activeVideo?.classList.remove('course-modal-banner-video--visible');
+  }
+
+  private stopCourseVideo(): void {
+    this.videoPlaybackAllowed = false;
+    this.videoPausedForOpening = false;
+    this.videoControlsPending = false;
+    ++this.videoPlayRequest;
+    const video = this.activeVideo;
+    this.activeVideo = undefined;
+    this.removeVideoListeners();
+    this.removeVideoListeners = () => {};
+    if (!video) return;
+    video.pause();
+    video.removeAttribute('src');
+    // Abort outstanding range requests and release the decoder/buffer on close.
+    video.load();
+    video.remove();
   }
 
   private navigateModalHistory(courseId: string | null): void {

@@ -10,6 +10,8 @@ export const siteAssets = {
     beginnerCard: 'assets/images/iniciante-retrato.webp',
     modeling: 'assets/images/modelagem.webp',
     modelingCard: 'assets/images/personalizados.webp',
+    beginnerVideo: 'assets/videos/introducao-iniciante.mp4?v=2',
+    modelingVideo: 'assets/videos/introducao-personalizados.mp4?v=2',
   },
   stlBanner: 'assets/images/maker-world.webp',
   productsBanner: 'assets/images/shopee.webp',
