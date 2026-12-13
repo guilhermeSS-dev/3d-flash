@@ -1,6 +1,8 @@
 import imageVariants from './image-variants.generated.json';
 import { KeychainAsset } from '../models/keychain-asset';
 
+const courseVideoBaseUrl = 'https://pub-66a50c18ac894a41b528ce0e6d9646dc.r2.dev';
+
 export const siteAssets = {
   logo: 'assets/images/logo.webp',
   menu: 'assets/icons/menu-raios.png',
@@ -10,8 +12,8 @@ export const siteAssets = {
     beginnerCard: 'assets/images/iniciante-retrato.webp',
     modeling: 'assets/images/modelagem.webp',
     modelingCard: 'assets/images/personalizados.webp',
-    beginnerVideo: 'assets/videos/introducao-iniciante.mp4?v=2',
-    modelingVideo: 'assets/videos/introducao-personalizados.mp4?v=2',
+    beginnerVideo: `${courseVideoBaseUrl}/introducao-iniciante-oti.mp4`,
+    modelingVideo: `${courseVideoBaseUrl}/introducao-personalizados-oti.mp4`,
   },
   stlBanner: 'assets/images/maker-world.webp',
   productsBanner: 'assets/images/shopee.webp',

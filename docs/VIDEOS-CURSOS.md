@@ -1,11 +1,13 @@
 # Vídeos nos modais dos cursos
 
-| Curso          | Asset                                                | Configuração                       |
-| -------------- | ---------------------------------------------------- | ---------------------------------- |
-| Iniciante      | `public/assets/videos/introducao-iniciante.mp4`      | `siteAssets.courses.beginnerVideo` |
-| Personalizados | `public/assets/videos/introducao-personalizados.mp4` | `siteAssets.courses.modelingVideo` |
+| Curso          | Asset                               | Configuração                       |
+| -------------- | ----------------------------------- | ---------------------------------- |
+| Iniciante      | `introducao-iniciante-oti.mp4`      | `siteAssets.courses.beginnerVideo` |
+| Personalizados | `introducao-personalizados-oti.mp4` | `siteAssets.courses.modelingVideo` |
 
-As URLs ficam em `src/app/core/config/assets.config.ts`; o identificador interno de Personalizados continua sendo `modelagem`. A versão `?v=2` impede o reaproveitamento da orientação antiga em caches. Ao substituir um arquivo, atualizar também essa versão.
+As URLs ficam em `src/app/core/config/assets.config.ts`, com base em `courseVideoBaseUrl`; o identificador interno de Personalizados continua sendo `modelagem`. Os arquivos são servidos pelo R2 em `https://pub-66a50c18ac894a41b528ce0e6d9646dc.r2.dev`, fora de `public/` e do pacote do Pages. Cada vídeo tem cerca de 86 MiB, acima do limite de 25 MiB por asset do Cloudflare Pages. Ao substituir um vídeo, usar outro nome ou uma versão na URL para evitar cache antigo.
+
+O endereço `r2.dev` fornecido é uma URL pública de desenvolvimento com limites de tráfego. Para produção, conectar um domínio próprio ao bucket e trocar apenas `courseVideoBaseUrl`. Não há credenciais do R2 no frontend.
 
 ## Reprodução
 
@@ -26,14 +28,14 @@ As cópias web são H.264/AAC, 30 fps, com áudio original copiado e MP4 com `fa
 
 ## Verificação de carregamento
 
-GitHub Pages deve fornecer `video/mp4` e suportar requisições HTTP Range. O MP4 tem o índice no início, permitindo começar a reproduzir sem baixar o arquivo inteiro. O carregamento real depende de conexão, cache, dispositivo e regras do navegador.
+O servidor R2 deve fornecer `video/mp4` e suportar requisições HTTP Range. O MP4 tem o índice no início, permitindo começar a reproduzir sem baixar o arquivo inteiro. O carregamento real depende de conexão, cache, dispositivo e regras do navegador.
 
 Exemplo de medição dos primeiros 2 MiB:
 
 ```bash
 curl --range 0-2097151 --output /dev/null --silent \
   --write-out 'HTTP %{http_code}; primeiro byte %{time_starttransfer}s; total %{time_total}s\n' \
-  'https://guilhermess-dev.github.io/3d-flash/assets/videos/introducao-iniciante.mp4?v=2'
+  'https://pub-66a50c18ac894a41b528ce0e6d9646dc.r2.dev/introducao-iniciante-oti.mp4'
 ```
 
 Testes Vitest/JSDOM verificam seleção do curso, início após a animação, estado do poster, bloqueio de autoplay, falha de rede e limpeza. Não medem o primeiro quadro em um navegador real. Conferir em Chrome e Safari/iPhone: áudio pelos controles, primeira abertura em rede móvel, fechamento, retorno e reprodução após trocar de curso.
