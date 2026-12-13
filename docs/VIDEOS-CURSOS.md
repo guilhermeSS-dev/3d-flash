@@ -9,14 +9,14 @@ As URLs ficam em `src/app/core/config/assets.config.ts`; o identificador interno
 
 ## Reprodução
 
-- A imagem mantém a animação de abertura de 750 ms. O vídeo selecionado aproveita a preparação antecipada e segue carregando durante a abertura (`preload="auto"`); o player só recebe `play()` quando a animação termina. Movimento reduzido dispensa a animação e inicia o player diretamente.
+- A imagem mantém a animação de abertura de 750 ms. O vídeo selecionado aproveita a preparação antecipada e segue carregando durante a abertura (`preload="auto"`); o primeiro `play()` com áudio é solicitado diretamente no clique, antes de qualquer espera, para preservar a ativação do usuário. Se o player ficar pronto durante a animação, o evento `playing` pausa e retorna ao início, retomando ao final. Se ainda estiver carregando, a requisição de play original permanece pendente. Movimento reduzido dispensa a animação e inicia o player diretamente.
 - O poster permanece visível até o evento `playing`, com transição discreta para o vídeo. O vídeo é absoluto dentro do banner, preservando a geometria da animação e a altura estável com `svh`.
-- A reprodução tenta começar com som após a animação, aproveitando a ativação do clique de abertura quando o navegador permitir. Se receber `NotAllowedError`, tenta novamente sem som. `playsinline` mantém a reprodução dentro do modal no Safari/iPhone. Os controles nativos permitem ativar áudio, pausar, buscar e ampliar. Não há um botão de play adicional necessário para o fluxo normal.
+- O pedido inicial com som acontece no clique de abertura; a apresentação do player aguarda o fim da animação. Se receber `NotAllowedError`, tenta novamente sem som. `playsinline` mantém a reprodução dentro do modal no Safari/iPhone. Os controles nativos permitem ativar áudio, pausar, buscar e ampliar. Não há um botão de play adicional necessário para o fluxo normal.
 - Navegadores/WebViews ou modos de economia podem bloquear autoplay mesmo assim. Nesse caso, o player mantém poster e controles nativos para interação. Falha de rede mantém o banner e exibe um aviso.
 - Fechar por X, Escape, gesto ou histórico, e destruir o componente, pausa o vídeo, remove seu `src` e chama `load()` para liberar o decoder e interromper requisições pendentes. Promessas de reprodução de um modal antigo não afetam outro modal.
 - O gesto de fechamento não intercepta os controles nativos do vídeo.
 
-Ao aproximar a seção de cursos da tela (600 px), players sem reprodução antecipam apenas os metadados (`preload="metadata"`). Hover, toque ou foco priorizam o curso escolhido com `preload="auto"`. Ao abrir, o mesmo elemento é transferido para o modal, preservando a requisição e o buffer já preparados. Não se inicia reprodução antes da animação. O navegador decide quanto pré-carregar e pode limitar isso no modo de economia de dados. Players pendentes são liberados ao destruir a seção; o player aberto é liberado ao fechar o modal.
+Ao aproximar a seção de cursos da tela (600 px), players sem reprodução antecipam apenas os metadados (`preload="metadata"`). Hover, toque ou foco priorizam o curso escolhido com `preload="auto"`. Ao abrir, o mesmo elemento é transferido para o modal, preservando a requisição e o buffer já preparados. O pedido de reprodução é antecipado no clique, mas o player só é revelado após a animação. O navegador decide quanto pré-carregar e pode limitar isso no modo de economia de dados. Players pendentes são liberados ao destruir a seção; o player aberto é liberado ao fechar o modal.
 
 ## Formato e orientação
 

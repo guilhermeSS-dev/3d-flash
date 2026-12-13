@@ -74,6 +74,9 @@ export class CoursePreviewSection {
   private readonly modalVideoHost = viewChild<ElementRef<HTMLElement>>('modalVideoHost');
   private activeVideo: HTMLVideoElement | undefined;
   private videoPlaybackAllowed = false;
+  private videoPausedForOpening = false;
+  private videoControlsPending = false;
+  private videoPlayRequest = 0;
   protected readonly videoUnavailable = signal(false);
   private originImage: HTMLImageElement | null = null;
   private isTransitioning = false;
@@ -239,6 +242,9 @@ export class CoursePreviewSection {
     this.modalHistory.open(courseId);
     dialog.focus({ preventScroll: true });
     this.changeDetector.detectChanges();
+    // Request audible playback in the click's synchronous call stack, before
+    // waiting for animations or media data. This preserves user activation.
+    void this.playCourseVideo(true);
     const destinationRect = this.getRenderedImageRect(destination);
     if (
       !source ||
@@ -249,7 +255,7 @@ export class CoursePreviewSection {
     ) {
       this.releaseTransitionScroll();
       this.finishTransition();
-      this.playCourseVideo();
+      this.finishCourseVideoOpening();
       return;
     }
 
@@ -279,7 +285,7 @@ export class CoursePreviewSection {
       destination.style.opacity = '';
       this.releaseTransitionScroll();
       this.finishTransition();
-      this.playCourseVideo();
+      this.finishCourseVideoOpening();
     }
   }
 
@@ -364,29 +370,36 @@ export class CoursePreviewSection {
     }
   }
 
-  private async playCourseVideo(): Promise<void> {
+  private async playCourseVideo(fromOpeningClick = false): Promise<void> {
     const video = this.activeVideo;
     if (
       !video ||
       this.destroyRef.destroyed ||
-      this.isTransitioning ||
+      (this.isTransitioning && !fromOpeningClick) ||
       !this.selectedCourseId() ||
       this.videoUnavailable()
     )
       return;
     this.videoPlaybackAllowed = true;
+    const request = ++this.videoPlayRequest;
     const isCurrent = () =>
       this.activeVideo === video &&
+      request === this.videoPlayRequest &&
       this.videoPlaybackAllowed &&
       !this.destroyRef.destroyed &&
       !this.videoUnavailable();
-    // The opening click may still authorize sound after the short animation.
-    // Browsers that deny audible autoplay get a muted retry on the same player.
-    video.muted = false;
+    // A resume keeps the mute state selected by the policy fallback or visitor.
+    if (fromOpeningClick) video.muted = false;
     try {
       await video.play();
     } catch (error: unknown) {
       if (!isCurrent()) return;
+      if (
+        error instanceof DOMException &&
+        error.name === 'AbortError' &&
+        this.videoPausedForOpening
+      )
+        return;
       if (error instanceof DOMException && error.name === 'NotAllowedError') {
         video.muted = true;
         try {
@@ -405,21 +418,38 @@ export class CoursePreviewSection {
   private showCourseVideo(): void {
     const video = this.activeVideo;
     if (!video) return;
+    if (this.isTransitioning) {
+      this.videoControlsPending = true;
+      return;
+    }
     video.classList.add('course-modal-banner-video--visible');
     video.removeAttribute('aria-hidden');
     video.removeAttribute('inert');
     video.tabIndex = 0;
   }
 
-  protected onCourseVideoPlaying(event: Event): void {
-    if (
-      event.currentTarget === this.activeVideo &&
-      this.videoPlaybackAllowed &&
-      !this.isTransitioning
-    ) {
-      this.videoUnavailable.set(false);
+  private finishCourseVideoOpening(): void {
+    if (this.videoPausedForOpening) {
+      this.videoPausedForOpening = false;
+      void this.playCourseVideo();
+    } else if (this.videoControlsPending) {
+      this.videoControlsPending = false;
       this.showCourseVideo();
     }
+    // A cold play request remains pending until data arrives; do not replace it.
+  }
+
+  protected onCourseVideoPlaying(event: Event): void {
+    const video = this.activeVideo;
+    if (event.currentTarget !== video || !video || !this.videoPlaybackAllowed) return;
+    if (this.isTransitioning) {
+      this.videoPausedForOpening = true;
+      video.pause();
+      video.currentTime = 0;
+      return;
+    }
+    this.videoUnavailable.set(false);
+    this.showCourseVideo();
   }
 
   protected onCourseVideoError(event: Event): void {
@@ -430,6 +460,9 @@ export class CoursePreviewSection {
 
   private stopCourseVideo(): void {
     this.videoPlaybackAllowed = false;
+    this.videoPausedForOpening = false;
+    this.videoControlsPending = false;
+    ++this.videoPlayRequest;
     const video = this.activeVideo;
     this.activeVideo = undefined;
     this.removeVideoListeners();

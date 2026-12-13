@@ -457,9 +457,14 @@ describe('Course banner modal', () => {
     expect(gesture.defaultPrevented).toBe(false);
   });
 
-  it.each(['resolve', 'reject'])(
-    'locks scroll through opening/closing animations and restores it on %s',
-    async (outcome) => {
+  it.each([
+    ['resolve', false],
+    ['reject', false],
+    ['resolve', true],
+    ['reject', true],
+  ] as const)(
+    'preserves opening/closing on animation %s with media ready early: %s',
+    async (outcome, mediaReady) => {
       vi.mocked(window.matchMedia).mockImplementation(() => ({ matches: false }) as MediaQueryList);
       let complete!: () => void;
       let fail!: (error: Error) => void;
@@ -491,7 +496,17 @@ describe('Course banner modal', () => {
         await fixture.whenStable();
         const root = fixture.nativeElement as HTMLElement;
         root.querySelector<HTMLButtonElement>('.course-card')!.click();
-        expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+        // The first play must run synchronously inside the opening click.
+        expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+        const video = root.querySelector<HTMLVideoElement>('video')!;
+        expect(video.muted).toBe(false);
+        if (mediaReady) {
+          video.currentTime = 0.2;
+          video.dispatchEvent(new Event('playing'));
+          expect(video.pause).toHaveBeenCalledOnce();
+          expect(video.currentTime).toBe(0);
+          expect(video.classList.contains('course-modal-banner-video--visible')).toBe(false);
+        }
         expect(touch('touchmove', 1).defaultPrevented).toBe(true);
         expect(document.body.style.position).toBe('fixed');
         expect(root.querySelector<HTMLElement>('.course-modal-scroll')?.style.overflow).toBe(
@@ -502,7 +517,10 @@ describe('Course banner modal', () => {
         expect(touch('touchmove', 1).defaultPrevented).toBe(false);
         expect(document.body.style.position).toBe('fixed');
         expect(root.querySelector<HTMLElement>('.course-modal-scroll')?.style.overflow).toBe('');
-        expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
+        expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(mediaReady ? 2 : 1);
+        expect(video.muted).toBe(false);
+        video.dispatchEvent(new Event('playing'));
+        expect(video.classList.contains('course-modal-banner-video--visible')).toBe(true);
         pending = new Promise<void>((resolve, reject) => {
           complete = resolve;
           fail = reject;
