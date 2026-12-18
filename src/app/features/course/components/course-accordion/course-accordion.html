@@ -1,7 +1,7 @@
 <div class="course-accordion">
   @for (module of modules(); track module.id; let index = $index) {
     <div class="module" [class.module--expanded]="isExpanded(module.id)">
-      @if (module.description) {
+      @if (module.description || module.items?.length || module.image) {
         <h3 class="module-heading">
           <button
             #moduleTrigger
@@ -35,7 +35,24 @@
           [attr.inert]="isExpanded(module.id) ? null : ''"
         >
           <div class="module-panel-inner">
-            <p class="module-description">{{ module.description }}</p>
+            @if (module.items?.length) {
+              <ul class="module-items">
+                @for (item of module.items; track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            } @else if (module.description) {
+              <p class="module-description">{{ module.description }}</p>
+            }
+            @if (module.image) {
+              <img
+                class="module-image"
+                [src]="module.image"
+                [alt]="'Imagem ilustrativa de ' + module.title"
+                loading="lazy"
+                decoding="async"
+              />
+            }
           </div>
         </div>
       } @else {
