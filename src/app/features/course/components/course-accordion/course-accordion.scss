@@ -82,14 +82,42 @@
 .module-panel-inner {
   min-block-size: 0;
   overflow: hidden;
+  padding-inline: 0.25rem;
+}
+
+.module-items {
+  display: grid;
+  gap: 0.7rem;
+  max-inline-size: 68ch;
+  margin: 0;
+  padding: 0.1rem 0 1.35rem 1.25rem;
+  line-height: 1.6;
+
+  li {
+    padding-inline-start: 0.15rem;
+    overflow-wrap: anywhere;
+  }
+
+  li::marker {
+    color: var(--color-cyan);
+  }
 }
 
 .module-description {
   max-inline-size: 68ch;
   margin: 0;
-  padding: 0.1rem 0.25rem 1.4rem;
+  padding: 0.1rem 0 1.4rem;
   line-height: 1.65;
   overflow-wrap: anywhere;
+}
+
+.module-image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  margin-block: 0 1.4rem;
+  border-radius: 0.9rem;
+  object-fit: contain;
 }
 
 @media (prefers-reduced-motion: reduce) {
