@@ -7,38 +7,81 @@
   "modules": [
     {
       "id": "module-01",
-      "title": "INÍCIO 3D FLASH",
-      "description": ""
+      "title": "Módulo 01 — Construindo sua base",
+      "description": "",
+      "items": [
+        "O que você precisa para começar do zero.",
+        "Qual impressora escolher para iniciar.",
+        "Como utilizar o celular ou computador.",
+        "Instalação e configuração dos programas.",
+        "Conhecendo o sistema AMS e os principais filamentos."
+      ],
+      "image": "assets/images/course-modules/M1.webp"
     },
     {
       "id": "module-02",
-      "title": "Construindo sua base",
-      "description": ""
+      "title": "Módulo 02 — Explorando o MakerWorld",
+      "description": "",
+      "items": [
+        "Como pesquisar, escolher e salvar os arquivos certos.",
+        "Identificação do tempo de impressão e consumo de filamento.",
+        "Preparação dos arquivos para impressão.",
+        "Configuração dos filamentos no AMS e utilização de filamento externo.",
+        "Acompanhamento e controle das suas impressões."
+      ],
+      "image": "assets/images/course-modules/M2.webp"
     },
     {
       "id": "module-03",
-      "title": "Flash Break ⚡ — Além do PLA",
-      "description": ""
+      "title": "Módulo 03 — Dominando as ferramentas",
+      "description": "",
+      "items": [
+        "Conheça as principais ferramentas do Bambu Studio.",
+        "Aprenda suas funções com exemplos práticos.",
+        "Configurações de qualidade, resistência, velocidade e suporte.",
+        "Personalização e modificações de projetos.",
+        "Dicas para imprimir com mais segurança e evitar erros."
+      ],
+      "image": "assets/images/course-modules/M3.webp"
     },
     {
       "id": "module-04",
-      "title": "Explorando o MakerWorld",
-      "description": ""
+      "title": "Módulo 04 — Atalhos e comandos do teclado",
+      "description": "",
+      "items": [
+        "Conheça os principais atalhos do Bambu Studio.",
+        "Agilize a preparação dos seus projetos.",
+        "Ganhe tempo e produtividade no dia a dia."
+      ],
+      "image": "assets/images/course-modules/M4.webp"
     },
     {
       "id": "module-05",
-      "title": "Dominando as ferramentas",
-      "description": ""
+      "title": "Módulo 05 — Módulo final secreto 🔒",
+      "description": "",
+      "items": [
+        "Já imaginou aprender um caminho para fazer o próprio curso se pagar?",
+        "Uma estratégia especial que você vai descobrir ao chegar neste módulo!"
+      ],
+      "image": "assets/images/course-modules/M-final.webp"
     },
     {
-      "id": "module-06",
-      "title": "Dominando as ferramentas | Parte 2",
-      "description": ""
+      "id": "flash-break",
+      "title": "⚡ Flash Break — Conhecimento extra",
+      "description": "",
+      "items": [
+        "Dicas, estratégias e conhecimentos complementares distribuídos ao longo das aulas para acelerar seu aprendizado."
+      ]
     },
     {
-      "id": "module-07",
-      "title": "Indique e cresça junto",
-      "description": ""
+      "id": "beneficios-exclusivos",
+      "title": "🎁 Benefícios exclusivos",
+      "description": "",
+      "items": [
+        "Materiais de apoio em PDF com links clicáveis.",
+        "Acesso gratuito ao grupo de apoio no WhatsApp.",
+        "Comunidade para compartilhar experiências e tirar dúvidas do dia a dia."
+      ]
     }
   ]
 }
