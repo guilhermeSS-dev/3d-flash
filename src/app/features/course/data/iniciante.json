@@ -16,7 +16,7 @@
         "Instalação e configuração dos programas.",
         "Conhecendo o sistema AMS e os principais filamentos."
       ],
-      "image": "assets/images/course-modules/M1.webp"
+      "image": "assets/images/M1.jpg"
     },
     {
       "id": "module-02",
@@ -29,7 +29,7 @@
         "Configuração dos filamentos no AMS e utilização de filamento externo.",
         "Acompanhamento e controle das suas impressões."
       ],
-      "image": "assets/images/course-modules/M2.webp"
+      "image": "assets/images/M2.jpg"
     },
     {
       "id": "module-03",
@@ -42,7 +42,7 @@
         "Personalização e modificações de projetos.",
         "Dicas para imprimir com mais segurança e evitar erros."
       ],
-      "image": "assets/images/course-modules/M3.webp"
+      "image": "assets/images/M3.jpg"
     },
     {
       "id": "module-04",
@@ -53,7 +53,7 @@
         "Agilize a preparação dos seus projetos.",
         "Ganhe tempo e produtividade no dia a dia."
       ],
-      "image": "assets/images/course-modules/M4.webp"
+      "image": "assets/images/M4.jpg"
     },
     {
       "id": "module-05",
@@ -63,7 +63,7 @@
         "Já imaginou aprender um caminho para fazer o próprio curso se pagar?",
         "Uma estratégia especial que você vai descobrir ao chegar neste módulo!"
       ],
-      "image": "assets/images/course-modules/M-final.webp"
+      "image": "assets/images/M%20final%20.jpg"
     },
     {
       "id": "flash-break",
