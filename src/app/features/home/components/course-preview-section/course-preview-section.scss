@@ -295,6 +295,43 @@
   line-height: 1.2;
 }
 
+
+.course-highlight-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin: 0.9rem auto 0;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 5%);
+  color: var(--color-cyan);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.course-highlight-link:hover,
+.course-highlight-link:focus-visible {
+  background: rgb(255 255 255 / 10%);
+  border-color: var(--color-cyan);
+  transform: translateY(-1px);
+}
+
+.course-highlight-link:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 3px;
+}
+
 .course-highlight img {
   display: block;
   inline-size: 100%;
