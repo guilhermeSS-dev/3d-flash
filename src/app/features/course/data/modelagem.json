@@ -7,43 +7,56 @@
   "modules": [
     {
       "id": "module-01",
-      "title": "Desbloqueie seu potencial",
-      "description": ""
+      "title": "Módulo 01 — Preparação de imagens",
+      "items": [
+        "Aprenda a preparar suas imagens corretamente.",
+        "Preserve a identidade visual dos seus projetos.",
+        "Alcance mais qualidade e produtividade.",
+        "Explore diferentes formatos e possibilidades de criação.",
+        "Tenha acesso a métodos e materiais exclusivos do Flash."
+      ],
+      "description": "Uma técnica que vai muito além dos chaveiros!",
+      "image": "assets/images/MP1.jpg"
     },
     {
       "id": "module-02",
-      "title": "ChatGPT — Aprenda a preparar suas imagens corretamente.",
-      "description": ""
+      "title": "Módulo 02 — Preparação no Bambu Studio",
+      "items": [
+        "Aprenda a utilizar uma ferramenta gratuita para transformar suas imagens em produtos personalizados.",
+        "Desenvolva seus próprios arquivos STL.",
+        "Tenha liberdade para personalizar e modificar seus projetos.",
+        "Explore diferentes possibilidades de criação."
+      ],
+      "description": "Uma ferramenta, inúmeras possibilidades!\n\nAprenda a criar chaveiros e diversos outros produtos personalizados, ampliando suas possibilidades de produção e venda.",
+      "image": "assets/images/MP2.jpg"
     },
     {
       "id": "module-03",
-      "title": "Flash Break ⚡ — Uma pausa com conhecimento extra.",
-      "description": ""
+      "title": "Módulo 3 — Configurações e Personalizações",
+      "items": [
+        "Montagem, organização e medidas ideais das peças.",
+        "Configurações de altura e qualidade de impressão.",
+        "Técnicas do Flash para economizar tempo e filamento.",
+        "Chaveiros com 5 cores e troca de filamentos.",
+        "Inserção de NFC, ímãs e pausas na impressão.",
+        "Demonstrações práticas no computador e na impressora."
+      ],
+      "description": "Mais qualidade, economia e produtividade na prática!",
+      "image": "assets/images/MP3.jpg"
     },
     {
       "id": "module-04",
-      "title": "Chaveiro — Preparação no Bambu Studio.",
-      "description": ""
-    },
-    {
-      "id": "module-05",
-      "title": "Flash Break ⚡ — Mais uma surpresa no caminho.",
-      "description": ""
-    },
-    {
-      "id": "module-06",
-      "title": "Chaveiros — Parte 2 — Configurações e personalização.",
-      "description": ""
-    },
-    {
-      "id": "module-07",
-      "title": "Dominando o Negativo",
-      "description": ""
-    },
-    {
-      "id": "module-08",
-      "title": "O Próximo Nível",
-      "description": ""
+      "title": "Módulo 4 — Dominando o Negativo",
+      "items": [
+        "Conversão de imagens em SVG com uma ferramenta gratuita.",
+        "Importação e personalização de arquivos STL.",
+        "Aplicação de logos em negativo, relevo e coloridos.",
+        "Medidas e técnicas para evitar o uso de suportes.",
+        "Configurações para melhorar a aderência à mesa.",
+        "Técnicas para reforçar suas peças utilizando PLA."
+      ],
+      "description": "Transforme peças comuns em personalizados profissionais!",
+      "image": "assets/images/MP4.jpg"
     }
   ]
 }
