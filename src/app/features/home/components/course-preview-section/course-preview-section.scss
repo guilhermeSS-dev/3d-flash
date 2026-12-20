@@ -271,6 +271,50 @@
   margin-block-start: 2rem;
 }
 
+
+.course-highlights {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 2rem);
+  margin-block-start: clamp(3.5rem, 7vw, 5rem);
+}
+
+.course-highlight {
+  display: block;
+  min-inline-size: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 1rem;
+  outline-offset: 5px;
+}
+
+.course-highlight h2 {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+.course-highlight img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: 0.85rem;
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.course-highlight:hover img {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+@media (min-width: 48rem) {
+  .course-highlights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
 @media (max-width: 47.99rem) {
   .course-inner {
     grid-template-columns: minmax(0, 1fr);
