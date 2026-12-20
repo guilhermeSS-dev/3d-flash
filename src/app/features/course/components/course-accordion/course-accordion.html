@@ -44,7 +44,31 @@
             } @else if (module.description) {
               <p class="module-description">{{ module.description }}</p>
             }
-            @if (module.image) {
+            @if (module.image && module.id === 'module-05') {
+              <a
+                class="module-image-link"
+                href="https://dashboard.kiwify.com/join/affiliate/OiYf26vo"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Abrir oportunidade de afiliado na Kiwify"
+              >
+                <img
+                  class="module-image"
+                  [src]="module.image"
+                  [alt]="'Imagem ilustrativa de ' + module.title"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+              <a
+                class="module-cta-link"
+                href="https://dashboard.kiwify.com/join/affiliate/OiYf26vo"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Conheça essa oportunidade <span aria-hidden="true">↗</span>
+              </a>
+            } @else if (module.image) {
               <img
                 class="module-image"
                 [src]="module.image"
