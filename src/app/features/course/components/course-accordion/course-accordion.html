@@ -41,7 +41,8 @@
                   <li>{{ item }}</li>
                 }
               </ul>
-            } @else if (module.description) {
+            }
+            @if (module.description) {
               <p class="module-description">{{ module.description }}</p>
             }
             @if (module.image && module.id === 'module-05') {
