@@ -26,6 +26,7 @@ export class CoursePage {
     return courseId === 'modelagem' ? 'modelagem' : 'iniciante';
   });
   private readonly selectedCourse = computed(() => courseCatalog[this.selectedCourseId()]);
+  protected readonly isBeginnerCourse = computed(() => this.selectedCourseId() === 'iniciante');
   protected readonly enrollmentDestination = computed(() =>
     this.selectedCourseId() === 'modelagem'
       ? siteConfig.links.personalizedEnrollment
