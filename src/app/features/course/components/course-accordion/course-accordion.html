@@ -48,7 +48,7 @@
             @if (module.image && module.id === 'module-05') {
               <a
                 class="module-image-link"
-                href="https://dashboard.kiwify.com/join/affiliate/OiYf26vo"
+                [href]="module.link || 'https://dashboard.kiwify.com/join/affiliate/OiYf26vo'"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Abrir oportunidade de afiliado na Kiwify"
@@ -63,7 +63,7 @@
               </a>
               <a
                 class="module-cta-link"
-                href="https://dashboard.kiwify.com/join/affiliate/OiYf26vo"
+                [href]="module.link || 'https://dashboard.kiwify.com/join/affiliate/OiYf26vo'"
                 target="_blank"
                 rel="noopener noreferrer"
               >
