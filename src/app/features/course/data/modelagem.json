@@ -8,6 +8,7 @@
     {
       "id": "module-01",
       "title": "Módulo 01 — Preparação de imagens",
+      "description": "Uma técnica que vai muito além dos chaveiros!",
       "items": [
         "Aprenda a preparar suas imagens corretamente.",
         "Preserve a identidade visual dos seus projetos.",
@@ -15,24 +16,24 @@
         "Explore diferentes formatos e possibilidades de criação.",
         "Tenha acesso a métodos e materiais exclusivos do Flash."
       ],
-      "description": "Uma técnica que vai muito além dos chaveiros!",
       "image": "assets/images/MP1.jpg"
     },
     {
       "id": "module-02",
       "title": "Módulo 02 — Preparação no Bambu Studio",
+      "description": "Uma ferramenta, inúmeras possibilidades!\n\nAprenda a criar chaveiros e diversos outros produtos personalizados, ampliando suas possibilidades de produção e venda.",
       "items": [
         "Aprenda a utilizar uma ferramenta gratuita para transformar suas imagens em produtos personalizados.",
         "Desenvolva seus próprios arquivos STL.",
         "Tenha liberdade para personalizar e modificar seus projetos.",
         "Explore diferentes possibilidades de criação."
       ],
-      "description": "Uma ferramenta, inúmeras possibilidades!\n\nAprenda a criar chaveiros e diversos outros produtos personalizados, ampliando suas possibilidades de produção e venda.",
       "image": "assets/images/MP2.jpg"
     },
     {
       "id": "module-03",
       "title": "Módulo 3 — Configurações e Personalizações",
+      "description": "Mais qualidade, economia e produtividade na prática!",
       "items": [
         "Montagem, organização e medidas ideais das peças.",
         "Configurações de altura e qualidade de impressão.",
@@ -41,12 +42,12 @@
         "Inserção de NFC, ímãs e pausas na impressão.",
         "Demonstrações práticas no computador e na impressora."
       ],
-      "description": "Mais qualidade, economia e produtividade na prática!",
       "image": "assets/images/MP3.jpg"
     },
     {
       "id": "module-04",
       "title": "Módulo 4 — Dominando o Negativo",
+      "description": "Transforme peças comuns em personalizados profissionais!",
       "items": [
         "Conversão de imagens em SVG com uma ferramenta gratuita.",
         "Importação e personalização de arquivos STL.",
@@ -55,12 +56,12 @@
         "Configurações para melhorar a aderência à mesa.",
         "Técnicas para reforçar suas peças utilizando PLA."
       ],
-      "description": "Transforme peças comuns em personalizados profissionais!",
       "image": "assets/images/MP4.jpg"
     },
     {
       "id": "module-05",
       "title": "Módulo 05 — Módulo final secreto 🔒",
+      "description": "",
       "items": [
         "Já imaginou aprender um caminho para fazer o próprio curso se pagar?",
         "Uma estratégia especial que você vai descobrir ao chegar neste módulo!"
