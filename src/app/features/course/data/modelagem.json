@@ -57,6 +57,16 @@
       ],
       "description": "Transforme peças comuns em personalizados profissionais!",
       "image": "assets/images/MP4.jpg"
+    },
+    {
+      "id": "module-05",
+      "title": "Módulo 05 — Módulo final secreto 🔒",
+      "items": [
+        "Já imaginou aprender um caminho para fazer o próprio curso se pagar?",
+        "Uma estratégia especial que você vai descobrir ao chegar neste módulo!"
+      ],
+      "image": "assets/images/Modulo%205.jpg",
+      "link": "https://dashboard.kiwify.com/join/affiliate/2wQYekoJ"
     }
   ]
 }
